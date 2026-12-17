@@ -70,6 +70,7 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .ssg .go small{font-size:11px;font-weight:600;opacity:.8}
 .ssg .go.pick{background:var(--accent);color:#2a2100}
 .ssg .go[data-ss=Da]{box-shadow:inset 0 -4px 0 var(--da)}.ssg .go[data-ss=Vo]{box-shadow:inset 0 -4px 0 var(--vo)}.ssg .go[data-ss=Pf]{box-shadow:inset 0 -4px 0 var(--pf)}
+.rm.xtra{background:rgba(0,0,0,.18)}
 .undo{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .undo button{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .undo button:disabled{opacity:.4;cursor:default}
@@ -195,7 +196,7 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードが部屋にいると、その部屋のノーツが少しアップ×1.2、アップ×1.5、かなりアップ×1.8（四捨五入）。サブは上の式の「3.5×(1＋0.1×(人数−1))」に倍率をかけます。部屋えらびでは、そのカードがいる部屋のボタンを押してください。1つの部屋に2人以上いるときは大きいほうの倍率で計算します（重なり方は未確認）。</li>
 <li><b>特別レッスン</b>（10回目）：成功すると11回目から、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツを1.1倍（切り上げ）とゲージ＋1。</li>
 <li><b>FEVER</b>：1レッスンで「9−人数」（無人は0、予習した部屋は×2）。100で突入して5レッスン続き、ノーツが×2か×3になります。最後のレッスンで100を超えると、次の周はFEVERから始まります。</li>
-<li><b>シェアスペース</b>：ミニトークが必ず起き、答えでFEVER＋10、赤・青・黄のノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。このノーツには予習やFEVERの倍率はかかりません。シェアスペースを選んだときのゲージは、FEVER＋10の答え以外は0として計算しています（未確認）。</li><li><b>自動で進む</b>：部屋えらびで部屋や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、部屋の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
+<li><b>シェアスペース</b>：会話イベントが必ず起き、3択でFEVER＋10、ノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。サイトではノーツの色ごとにボタンを分けています。このノーツには予習やFEVERの倍率はかかりません。FEVERの答え以外のときのゲージは0として計算しています（未確認）。</li><li><b>ミニトーク・アピールトーク</b>：レッスン中のミニトーク（2択：FEVERかノーツ）や、アピールトーク（3択：アピールスター・ノーツ・ステータスピース）でもらったFEVERやノーツは、部屋を選んだあとに「直前のレッスンで起きた会話」のボタンで足します。FEVER＋10・ノーツ10個として計算しています。</li><li><b>自動で進む</b>：部屋えらびで部屋や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、部屋の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
 </ul>
 <p class="src">参考：あんスタBasic フェスプロデュース 検証まとめ。スコアは予想値です。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
 </details>
@@ -447,9 +448,14 @@ function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever
 <div class="rdrop">${d?`${R.main}ノーツ <b>${d.main}</b>${R.sub?`＋${R.sub}ノーツ <b>${d.sub}</b>`:''}（${d.n}人）${inF?'':`・ゲージ ＋${d.gain}${g2(d.gain)>=FMAX?' <span class="gs ok">FEVER突入</span>':''}`}<br>${st.cards.length?`<span class="g">＋${fmt(v)}</span> 点`:''}`:'キャラの属性を入れてください（無人の部屋を選ぶと予習になり、次にここへ入るとノーツもゲージも×2）'}</div>
 ${dhHtml(R)}<label class="prev"><input type="checkbox" data-prev${R.prev?' checked':''}>予習あり（ノーツもゲージも×2）</label>
 <button type="button" class="go" data-go>${d?'この部屋でレッスン':'無人で入る（予習）'}</button></div>`).join('')+
- `<div class="rm lr${top===lr?' best':''}"><div class="rmh"><b>シェアスペース</b><span class="tag" style="background:rgba(0,0,0,.25)">ミニトーク確定</span>${top===lr?'<span class="badge">おすすめ</span>':''}</div>
+ `<div class="rm lr${top===lr?' best':''}"><div class="rmh"><b>シェアスペース</b><span class="tag" style="background:rgba(0,0,0,.25)">会話イベント確定</span>${top===lr?'<span class="badge">おすすめ</span>':''}</div>
 <p class="rdrop">選んだ答えのボタンを押すと、次のレッスンに進みます。ノーツは10個で、予習・FEVERの倍率はかかりません。</p>
-<div class="ssg">${ss.map(o=>`<button type="button" class="go${o===ssBest&&st.cards.length?' pick':''}" data-ss="${o.k}"><span>${o.t}</span><small>${o.k==='fever'?(inF?'FEVER中は効果なし':`ゲージ＋10${g2(10)>=FMAX?'（FEVER突入）':''}`):o.k==='piece'?'スコアに影響なし':`＋${fmt(o.v)}点`}</small></button>`).join('')}</div></div>`}
+<div class="ssg">${ss.map(o=>`<button type="button" class="go${o===ssBest&&st.cards.length?' pick':''}" data-ss="${o.k}"><span>${o.t}</span><small>${o.k==='fever'?(inF?'FEVER中は効果なし':`ゲージ＋10${g2(10)>=FMAX?'（FEVER突入）':''}`):o.k==='piece'?'スコアに影響なし':`＋${fmt(o.v)}点`}</small></button>`).join('')}</div></div>`+extraHtml()}
+function extraHtml(){if(!(st.hist||[]).length||st.lesson===1&&!st.hist.length)return'';return`<div class="rm xtra"><div class="rmh"><b>直前のレッスンで起きた会話</b></div>
+<p class="rdrop">ミニトーク（2択：FEVERかノーツ）やアピールトーク（3択：ノーツの答え）でもらった分を、部屋を選んだあとに足します。アピールスター・ステータスピースはスコアに影響しないので、押さなくて大丈夫です。</p>
+<div class="ssg"><button type="button" class="go" data-x="fever"><span>ミニトーク</span><small>FEVER＋10</small></button>${CS.map((k,i)=>`<button type="button" class="go" data-x="${k}" data-ss="${k}"><span>${['赤','青','黄'][i]}ノーツ</span><small>＋10個</small></button>`).join('')}</div></div>`}
+function addExtra(k){const prevL=st.lesson-1;if(k==='fever'){if(st.fever>1){$('msg').textContent='FEVER中はゲージが増えません';return}snap(`あと${TOTAL+1-prevL}の会話：FEVER＋10`);st.gauge+=10;if(st.gauge>=FMAX){st.gauge=0;st.fever=2;st.fl=FLEN;$('msg').textContent='FEVER突入！×3のときは上のボタンで切り替えてください'}}
+ else{snap(`あと${TOTAL+1-prevL}の会話：${['赤','青','黄'][CS.indexOf(k)]}ノーツ＋10`);st.notes[k]+=10}syncNotes();render()}
 function dhHtml(R){const h=holders();if(!h.length)return'';const ds=R.dh||[];return`<div class="dh"><span>この部屋にいるドロップスキル持ち：</span>${h.map(x=>`<button type="button" data-h="${x.id}" aria-pressed="${ds.includes(x.id)}">${esc(x.name||'カード'+(st.cards.indexOf(x)+1))} ×${DM[x.dr]}</button>`).join('')}</div>`}
 function syncNotes(){CS.forEach(k=>{$('n'+k).value=st.notes[k]})}
 function snap(label){(st.hist=st.hist||[]).push({label,s:JSON.stringify({notes:st.notes,lesson:st.lesson,gauge:st.gauge,fever:st.fever,fl:st.fl,sp:st.sp,rooms:st.rooms})});if(st.hist.length>40)st.hist.shift()}
@@ -466,6 +472,7 @@ function goSS(k){const L=st.lesson,o=SS.find(x=>x[0]===k);snap(`あと${TOTAL+1-
  if(k==='fever')gain=10;else if(k!=='piece')st.notes[k]+=10;nextLesson(gain)}
 $('rooms').addEventListener('click',e=>{const hb=e.target.closest('button[data-h]');if(hb){const id=+hb.dataset.h,R=st.rooms.find(r=>r.id===hb.closest('.rm').dataset.r),on=(R.dh||[]).includes(id);st.rooms.forEach(r=>r.dh=(r.dh||[]).filter(x=>x!==id));if(!on)R.dh.push(id);renderRooms();save();return}
  const go=e.target.closest('button[data-go]');if(go){goRoom(st.rooms.find(r=>r.id===go.closest('.rm').dataset.r));return}
+ const xb=e.target.closest('button[data-x]');if(xb){addExtra(xb.dataset.x);return}
  const sb=e.target.closest('button[data-ss]');if(sb){goSS(sb.dataset.ss);return}
  const a=e.target.closest('button[data-act]');if(a){if(a.dataset.act==='sp'){snap(`あと${TOTAL+1-st.lesson}：特別レッスン`);st.lesson++;syncNotes();render()}
   else{snap('次の周へ');st.lesson=1;st.notes={Da:0,Vo:0,Pf:0};st.sp='none';st.rooms.forEach(r=>{r.Da=0;r.Vo=0;r.Pf=0;r.dh=[];r.prev=false});syncNotes();render()}return}
