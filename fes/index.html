@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>フェスプロデュース スコア計算</title>
+<meta name="claude:search" content="あんスタBasicの通常・イベントのフェスプロデュースで獲得できるスコアを計算するツール。5人の編成のステータスと枠の属性、ライブスキルを入れると、総合力・ノーツボーナス・スキル発動の見込みから予想スコアを出す。目標スコアからのノーツ数逆算、部屋の色を自由に設定できる部屋えらび、レッスン室のミニトーク、特別レッスンにも対応。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e2f6fc,#0a1e30);--card:light-dark(#fff,#13304a);--ink:light-dark(#0f3056,#e6f4fb);--sub:light-dark(#4a6f8c,#9fbfd6);--line:light-dark(#c4e2f0,#254866);--band:light-dark(#1650a1,#0e386d);--sky:#7ad9f5;--da:#ff2d55;--vo:#1e8af0;--pf:#ffd400;--accent:#ffd400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+h1{font-size:clamp(26px,5.5vw,40px);line-height:1.1;margin:0;font-weight:800}
+h2{font-size:22px;margin:28px 0 8px;font-weight:800}
+p{margin:0 0 10px}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#2a2100}
+input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-height:44px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--vo);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+.top{background:var(--band);color:#fff;margin:0;padding:22px 16px 20px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--sky);opacity:.25}
+.top .in{max-width:968px;margin:0 auto;position:relative;z-index:1}
+.tabs{display:grid;grid-template-columns:repeat(3,auto);gap:4px;margin:14px 0 4px;background:rgba(0,0,0,.18);padding:4px;border-radius:24px;width:max-content;max-width:100%}
+.tabs button{border:0;background:transparent;color:#d6e6ff;min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--accent);color:#2a2100}
+.lab{font-size:14px;color:#cfe2ff}
+.score{font-size:clamp(44px,11vw,76px);font-weight:800;line-height:1;margin:6px 0 12px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(0,0,0,.25);margin-bottom:10px}
+.bar i{display:block;height:100%}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.parts div{font-size:13px;color:#cfe2ff}.parts b{display:block;font-size:clamp(17px,3.6vw,22px);color:#fff;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:4px;vertical-align:1px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.note{display:grid;gap:4px;font-size:13px;font-weight:800;color:#fff}
+.note .nh{display:flex;align-items:center;gap:6px}
+.nt{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 0 0 2px rgba(0,0,0,.15)}
+.note input{background:#fff;color:#0f3056;border-width:3px}
+.note.da input{border-color:var(--da)}.note.vo input{border-color:var(--vo)}.note.pf input{border-color:var(--pf)}
+.warn{color:#fff3a6;font-size:14px;margin-top:10px;min-height:1em}
+.rev,.room{display:none}.mode-rev .rev,.mode-room .room{display:block}.mode-rev .fwd,.mode-room .fwd{display:none}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.mods button{min-height:40px;font-size:14px;border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
+.mods button[aria-pressed=true]{background:#fff;color:#0f3056;border-color:#fff}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.rm{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;border:2px solid transparent;display:grid;gap:8px}
+.rm.best{border-color:var(--accent);background:rgba(255,212,0,.14)}
+.rmh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rmh b{font-size:17px}
+.tag{font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;color:#fff}
+.badge{margin-left:auto;background:var(--accent);color:#2a2100;font-size:12px;font-weight:800;padding:2px 10px;border-radius:10px}
+.ppl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stp{display:grid;background:rgba(0,0,0,.18);border-radius:10px;padding:4px 2px 2px;border-top:4px solid;text-align:center}
+.stp .sl{font-size:12px;font-weight:800;color:#cfe2ff}
+.stp .sc{display:flex;align-items:center;justify-content:space-between}
+.stp b{font-size:18px;font-variant-numeric:tabular-nums}
+.stp button{min-height:40px;width:36px;flex:none;padding:0;border:0;background:transparent;color:#fff;font-size:20px}
+.rdrop{font-size:14px;color:#cfe2ff}
+.rdrop .g{font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.prev{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfe2ff}
+.prev input{width:20px;min-height:20px;height:20px}
+.prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.pg{display:grid;background:rgba(0,0,0,.18);border-radius:10px;padding:4px 2px 2px;text-align:center}
+.pg .sl{font-size:12px;font-weight:800;color:#cfe2ff}.pg .sc{display:flex;align-items:center;justify-content:space-between}
+.pg b{font-size:20px;font-variant-numeric:tabular-nums}.pg button{min-height:40px;width:40px;padding:0;border:0;background:transparent;color:#fff;font-size:20px}
+.fplan{font-size:14px;color:#fff;margin:8px 0 0;min-height:1.2em}
+.gs{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;margin-left:6px;background:rgba(0,0,0,.25)}
+.gs.ok{background:#1f8f63}.gs.t2{background:#b9810a}.gs.t1{background:#c4561a}.gs.late{background:#b3183f}
+.rnote{font-size:12px;color:#cfe2ff;margin-top:8px}
+.tgt input{font-size:28px;min-height:56px;max-width:320px;background:#fff;color:#0f3056;border:3px solid var(--accent)}
+.how2{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.how2 button{min-height:40px;font-size:14px;border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
+.how2 button[aria-pressed=true]{background:#fff;color:#0f3056;border-color:#fff}
+.need{font-size:clamp(30px,8vw,52px);font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.needs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.needs div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px;color:#cfe2ff;border-top:4px solid}
+.needs b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.eff{font-size:13px;color:#cfe2ff;margin-top:10px}
+</style><section class="top" id="top"><div class="in">
+<style>.msw{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.msw a,.msw span{font-size:13px;font-weight:800;padding:5px 12px;border-radius:16px;text-decoration:none;border:2px solid rgba(255,255,255,.55);color:#fff}.msw span{background:#fff;color:#0f3056;border-color:#fff}.msw a:hover{background:rgba(255,255,255,.15)}footer.cr{text-align:center;color:var(--sub);font-size:13px;margin:28px 0 8px}footer.cr a{color:inherit;font-weight:800}</style><nav class="msw" aria-label="モード"><a href="../solo/">ソロプロデュース</a><span aria-current="page">通常・イベントコース</span></nav><h1>フェスプロデュース スコア計算</h1>
+<div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="true" type="button">スコアを計算</button><button role="tab" id="tR" aria-selected="false" type="button">ノーツ数を逆算</button><button role="tab" id="tP" aria-selected="false" type="button">部屋えらび</button></div>
+<div class="skm"><label>ライブスキル<select id="skMode"><option value="ev">発動率で見込む（期待値）</option><option value="all">5人とも発動</option><option value="none">1人も発動しない</option></select></label><label>発動率（％）<input id="skRate" inputmode="numeric"></label></div>
+<div class="fwd">
+<div class="lab" style="margin-top:10px">予想スコア</div>
+<div class="score" id="score">0</div>
+<div class="bar" id="bar"></div>
+<div class="parts">
+<div><span class="dot" style="background:var(--sky)"></span>総合力<b id="pTotal">0</b></div>
+<div><span class="dot" style="background:#fff"></span>ノーツボーナス<b id="pNotes">0</b></div>
+<div><span class="dot" style="background:var(--accent)"></span>ライブスキル<b id="pSkill">0</b></div>
+</div>
+<p class="lab" id="range" style="margin:8px 0 0"></p>
+</div>
+<div class="rev">
+<label class="tgt lab" style="display:grid;gap:4px;margin-top:10px">目標スコア<input id="target" inputmode="numeric" placeholder="例：1,000,000"></label>
+<div class="how2" id="how2"><button type="button" data-m="min" aria-pressed="true">3色の合計が最小</button><button type="button" data-m="all" aria-pressed="false">3色同じ数</button><button type="button" data-m="Da" aria-pressed="false">Daだけ増やす</button><button type="button" data-m="Vo" aria-pressed="false">Voだけ増やす</button><button type="button" data-m="Pf" aria-pressed="false">Pfだけ増やす</button></div>
+<div class="lab" id="needLab">必要なノーツ数</div>
+<div class="need" id="need">―</div>
+<div class="needs" id="needs"></div>
+<div class="eff" id="eff"></div>
+</div>
+<div class="room">
+<div class="prog"><div class="pg"><span class="sl">あと何レッスン（画面の表示）</span><div class="sc"><button type="button" data-p="lesson" data-d="1" aria-label="増やす">−</button><b id="pLesson">20</b><button type="button" data-p="lesson" data-d="-1" aria-label="減らす">＋</button></div></div>
+<div class="pg"><span class="sl">FEVERゲージ</span><div class="sc" style="justify-content:center;padding:2px 6px"><input id="pGauge" inputmode="numeric" aria-label="FEVERゲージ" style="text-align:center;max-width:120px;min-height:40px;background:#fff;color:#0f3056"></div></div></div>
+<div class="mods" id="mods"><span class="lab" style="align-self:center">FEVER中：</span><button type="button" data-v="2" aria-pressed="false">FEVER ×2</button><button type="button" data-v="3" aria-pressed="false">FEVER ×3</button></div>
+<label class="lab spsel">特別レッスンの結果（11回目から効果）<select id="spRes"><option value="none">まだ／失敗</option><option value="s">少しアップ成功（1人）</option><option value="m">中アップ成功（3人）</option><option value="k">かなりアップ成功（5人）</option></select></label>
+<p class="fplan" id="fplan"></p>
+<p class="lab" id="mainAttrs" style="margin:6px 0"></p>
+<div class="pre"><select id="preset" aria-label="部屋の色をまとめて設定"><option value="">部屋の色をまとめて設定…</option><option value="solo">ソロと同じ部屋</option><option value="mellow">土曜放送：MELLOW DEAR US（上級）</option></select></div>
+<div class="rooms" id="rooms"></div>
+<p class="rnote">部屋の色は、イベントやコースに合わせて部屋ごとに選べます。おすすめは「ノーツで増えるスコア＋FEVERゲージの価値」で決めています（ゲージ1あたり、その回の一番いい部屋のノーツ価値×0.075として計算。FEVER5回で×2〜3になる分をならした目安）。</p>
+</div>
+<div class="notes" id="notesBox">
+<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>Daノーツ</span></span><input id="nDa" inputmode="numeric" value="100"></label>
+<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>Voノーツ</span></span><input id="nVo" inputmode="numeric" value="100"></label>
+<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>Pfノーツ</span></span><input id="nPf" inputmode="numeric" value="100"></label>
+</div>
+<div class="warn" id="warn" role="status"></div>
+</div></section>
+<style>
+.skm{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.skm label{display:grid;gap:3px;font-size:13px;font-weight:800;color:#cfe2ff}
+.skm select,.skm input{background:#fff;color:#0f3056}
+.spsel{display:grid;gap:3px;margin:10px 0 0;font-weight:800}
+.spsel select{background:#fff;color:#0f3056}
+.spbox{background:rgba(255,212,0,.14);border:2px solid var(--accent);border-radius:14px;padding:12px}
+.lr .opts{display:flex;flex-wrap:wrap;gap:6px}
+.lr .opts button{min-height:40px;font-size:14px;border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
+.lr .opts button[aria-pressed=true]{background:#fff;color:#0f3056;border-color:#fff}
+.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cfg input{grid-column:1/-1}
+.cfg input,.cfg select{min-height:40px;font-size:14px;background:rgba(255,255,255,.95);color:#0f3056}
+.pre{display:flex;gap:8px;align-items:center;margin:10px 0}
+.pre select{background:#fff;color:#0f3056;max-width:340px}
+</style>
+<main>
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 10px}
+.drop{position:relative;overflow:hidden}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.cnt{color:var(--sub);font-size:14px;flex:1 1 200px}
+#msg{min-height:1.4em;font-size:14px;font-weight:800;color:var(--sub)}
+#list{display:grid;gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}
+.c.main{border-color:var(--accent)}
+.h{display:flex;gap:8px;align-items:center}
+.h img{width:64px;border-radius:6px;flex:none}
+.h input{flex:1}
+.mt{flex:none;min-height:40px;padding:0 12px;font-size:14px;border-color:var(--line);color:var(--sub)}
+.c.main .mt{background:var(--accent);border-color:var(--accent);color:#2a2100}
+.c.main{box-shadow:0 0 0 2px var(--accent) inset}
+.del{flex:none;min-height:40px;width:40px;padding:0;border-color:var(--line);color:var(--sub)}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st label,.sk label{display:grid;gap:2px;font-size:12px;font-weight:800}
+.st label span{width:max-content;color:#fff;padding:0 7px;border-radius:5px}
+.sk{display:grid;grid-template-columns:minmax(0,5em) minmax(0,1fr) minmax(0,auto);gap:8px;align-items:end}
+.sk .chk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;white-space:nowrap}
+.sk .chk input{width:20px;min-height:20px;height:20px}
+.res{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 14px}
+.res b{color:var(--ink);font-variant-numeric:tabular-nums}
+.low{border-color:var(--pf)!important}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;color:var(--sub)}
+@media(max-width:560px){.sk{grid-template-columns:minmax(0,5em) minmax(0,1fr)}.sk .chk{grid-column:1/-1;min-height:28px}}
+</style><div class="tools">
+<label class="drop"><button class="pri" type="button" tabindex="-1">スクショから追加</button><input id="file" type="file" accept="image/*" multiple aria-label="スクショから追加"></label>
+<button id="add" type="button">手入力で追加</button>
+<span class="cnt" id="cnt"></span>
+</div>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<div class="tools"><button id="copy" type="button">表としてコピー</button><button id="clear" type="button">全部消す</button></div>
+<details><summary>計算のしかた</summary>
+<ul class="how">
+<li><b>総合力</b>：5枚のDa・Vo・Pfの合計＋属性ボーナス＋メンバーボーナス。ON STAGE枠の属性とカードの属性（一番高いステータス）が同じなら「その属性の値×0.5」（切り上げ）、ボーナスメンバーなら「そのカードの総合値×0.2」（切り上げ）が加わります。SUPPORT枠には属性ボーナスがありません。</li>
+<li><b>ノーツボーナス</b>：5枚それぞれ「属性の値×集めたその色のノーツ数×0.001」を切り上げて合計します（SUPPORTも含む）。</li>
+<li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
+<li><b>部屋のドロップ</b>：部屋の人数とメイン属性の一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.8×サブ一致人数」を四捨五入した目安です。部屋に出るキャラの属性は、編成5枚の属性と同じです。</li>
+<li><b>特別レッスン</b>（10回目）：成功すると11回目から、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツを1.1倍（切り上げ）とゲージ＋1。</li>
+<li><b>FEVER</b>：1レッスンで「9−人数」（無人は0、予習した部屋は×2）。100で突入して5レッスン続き、ノーツが×2か×3になります。最後のレッスンで100を超えると、次の周はFEVERから始まります。</li>
+<li><b>レッスン室</b>：ミニトークが必ず起き、選んだ答えでFEVER＋10やランダムな色のノーツ10個がもらえます。レッスン室ではノーツは手に入らず、答えでノーツを選んだときだけ10個もらえます。このノーツには予習やFEVERの倍率はかかりません。レッスン室を選んだときのゲージは0として計算しています（未確認）。</li>
+</ul>
+<p class="src">参考：あんスタBasic フェスプロデュース 検証まとめ。スコアは予想値です。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
+</details>
+<footer class="cr">制作：<a href="https://x.com/enstars_ss">@enstars_ss</a></footer>
+<canvas id="cv" hidden></canvas>
+<style>
+#evbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:10px;font-size:14px}
+#evbox:empty{display:none}
+#evbox table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#evbox th,#evbox td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}
+#evbox th:first-child,#evbox td:first-child{text-align:left}
+#evbox tr.cur td{font-weight:800;color:var(--ink);background:light-dark(#fff8cc,#3a3410)}
+#evbox .tg{display:inline-block;font-size:11px;font-weight:800;background:var(--accent);color:#2a2100;border-radius:6px;padding:0 6px;margin-left:4px}
+#evbox .note{color:var(--sub);font-size:12px;margin:6px 0 0}
+details{background:var(--card);border-radius:16px;padding:4px 14px;margin-top:22px;border:1px solid var(--line)}
+summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:4px 0 14px}
+.set label{display:grid;gap:3px;font-size:13px;font-weight:800}
+.set small{color:var(--sub);font-weight:500}
+.how{font-size:15px;color:var(--ink)}
+.how li{margin-bottom:6px}
+.src{font-size:13px;color:var(--sub)}
+.src a{color:inherit}
+</style><script>{
+const TPL={"0":{"a":0.683,"p":"000000uzzzc0000000008zzzzzzz7000001ozzzzzzzzzc0000ezzzzzzzzzzzb003xzzzzzzzzzzzw00pzzzzrgejvzzzzb7zzzzw1000czzzzmhzzzzq00003zzzzrrzzzzf00000wzzzuxzzzzd00000vzzzzxzzzza00000ozzzzzzzzz900000lzzzzyzzzz900000lzzzzxzzzz900000lzzzzxzzzza00000ozzzzxzzzzc00000pzzzyrzzzzf00000wzzzsdzzzzs00004zzzzp0xzzzz5000kzzzzg0kzzzzzf3fzzzzza07zzzzzzzzzzzzw300lzzzzzzzzzzzh0000wzzzzzzzzzr000000bnzzzzzh9000"},"1":{"a":0.413,"p":"00000005tzzzzzzk000005zzzzzzzzzz025przzzzzzzzzzzbezzzzzzzzzzzzzzyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwyzzzzkuzzzzzzzzlsyid701xzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000uzzzzzzz00000000tzzzzzzx"},"2":{"a":0.685,"p":"000003qtzs6000000000mzzzzzzw100000axzzzzzzzzze0008zzzzzzzzzzzz500rzzzzzzzzzzzzv00izzzxihhiyzzzy507wzz50000hzzzza00nzb00000ezzzze0003000000azzzze0000000000gzzzza0000000000pzzzy60000000009yzzzv2000000000wzzzzc000000000ozzzzw100000000hzzzzze000000002zzzzzj000000000yzzzzy000000000lzzzzw3000000009zzzzzd000000001zzzzzzi22221000wzzzzzzzzzzzz00rzzzzzzzzzzzzz0gzzzzzzzzzzzzzznzzzzzzzzzzzzzzz"},"3":{"a":0.69,"p":"00001etzto200000002ozzzzzzzq30000hyzzzzzzzzzz900ezzzzzzzzzzzzz308xzzzzzzzzzzzzo00lzzvgecfizzzzy201w6000000tzzzy70000000000ozzzy50000000003xzzzx200000145dtzzzzl000000wzzzzzzzs3000000wzzzzzzzk0000000wzzzzzzzzl000000lyyyzzzzzza0000000003qzzzzl00000000001xzzzw00000000000qzzzy00000000000uzzzz0we1000000ezzzzwdzzzza666wzzzzzpszzzzzzzzzzzzzzdyzzzzzzzzzzzzzp2uzzzzzzzzzzzzr505agsyzzzzyrgd000"},"4":{"a":0.733,"p":"000000000mzzzl0000000000ezzzzt0000000004zzzzzt000000000jzzzzzt000000005xzzzzzt00000001jzzzzzzt00000008zzzzzzzt0000002uzzzzzzzt000000nzzzlzzzzt000009zzzv0lzzzt00000pzzzi0lzzzt00007zzzu20lzzzt0001uzzzd00lzzzt000bzzzw000lzzzt002zzzzg000szzzw10tzzzzspppzzzzzqlzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzznssssssuxzzzzzwp000000000szzzv20000000000lzzzt00000000000lzzzt00000000000jzzzp00"},"5":{"a":0.739,"p":"0azzzzzzzzzzzzs00gzzzzzzzzzzzzu00gzzzzzzzzzzzzu00gzzzzzzzzzzzzu00gzzzzzzzzzzzzn00gzzzzh0000000000gzzzz00000000000gzzzz00000000000gzzzzzzzzv900000gzzzzzzzzzzg2000gzzzzzzzzzzzy000gzzzzzzzzzzzzy10gzzzzzzzzzzzzzc0ezzzzqchowzzzzm03lllj00003zzzzt00000000000qzzzz00000000000pzzzz00000000001vzzzv0al1000000azzzzn4zzzg9989uzzzzzgczzzzzzzzzzzzzy8vzzzzzzzzzzzzzl0wzzzzzzzzzzzzp101bgsyyzzzyuha000"},"6":{"a":0.704,"p":"000000005stze000000001czzzzzt00000005tzzzzzzt0000005wzzzzzzzt000000nzzzzzzzzs00000ezzzzzrhf5000004xzzzzh000000000hzzzzn0000000000wzzzzfafff200009zzzzzzzzzzzl200jzzzzzzzzzzzzt10ozzzzzzzzzzzzzu3vzzzzzzzzzzzzzzfzzzzzzk000jzzzzqzzzzzl00000tzzzsvzzzz300000jzzzzmzzzz200000hzzzzezzzzd00000nzzzx1zzzzy20005zzzzs0jzzzzzb68zzzzzi04yzzzzzzzzzzzz700dzzzzzzzzzzzk1000lzzzzzzzzzo400000biyzzzymc000"},"7":{"a":0.744,"p":"wzzzzzzzzzzzzzzszzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyzzzzzzzzzzzzzzzehhhhhhhhhpzzzzt00000000008yzzzg0000000000xzzzw5000000000qzzzzm0000000000zzzzw2000000000vzzzzh0000000008zzzzw0000000000pzzzzd0000000005yzzzy0000000000hzzzzg0000000006yzzzz5000000000szzzzi0000000009zzzzy0000000000vzzzze000000000bzzzzy2000000000ozzzz40000000007yzzzs0000000000dzzzzg0000000005yzzzu300000000"},"8":{"a":0.698,"p":"000000eyzw6000000000lzzzzzzz0000001qzzzzzzzzzd0000czzzzzzzzzzz7003zzzzzyxzzzzzy00gzzzzg000ozzzz60jzzzv00007zzzzd0jzzzy0000azzzz60azzzzl001tzzzy200uzzzzzzzzzzzt000bzzzzzzzzzzz40008wzzzzzzzzzx600azzzzzzzzzzzzy30zzzzzzzzzzzzzzhgzzzzzj000szzzzokzzzzp00000zzzzxvzzzz600000pzzzytzzzz500000ozzzzmzzzzu00006zzzzxgzzzzzz713zzzzzn2yzzzzzzzzzzzzzg09zzzzzzzzzzzzx300fzzzzzzzzzzxb00004hwzzzzzlg000"},"9":{"a":0.705,"p":"000001pzuq1000000005rzzzzzzq3000005tzzzzzzzzz70003ozzzzzzzzzzz600kzzzzzzzzzzzzu09zzzzznecgtzzzzakzzzzl00003wzzzhxzzzz300000nzzzqzzzzz000000lzzztxzzzz000000nzzzxszzzzi00001uzzzybzzzzzl85jqzzzzz0jzzzzzzzzzzzzzx03zzzzzzzzzzzzzx007zzzzzzzzzzzzr0007tyzzzwyzzzzp000001hhc0dzzzzg0000000001tzzzza000000001yzzzzu0004l666nzzzzzze000czzzzzzzzzzt0000czzzzzzzzzv00000czzzzzzzzu0000005xzzzywjc20000"}};
+const LTPL={"J":"00000000033100000000000000000000000000000000000000000000000000000000000000000000003zzy00000000000000000033zv00003zz10000000000000000000000000000000000000000zzzy0000000000000000003zzzj000wzzy0000000000000000000000000000000003333333zzzz3333333300000000013zzs00000zzz00000000000000033zzzzzzzw0000000zzzzzzzzzzzzzzzzzzzzz000000001zzzs00000zzzw0000000000003zzzzzzzzzzzzo00000zzzzzzzzzzzzzzzzzzzzz00000001zzzw0000000zzzy00000000003zzzzzzzzyyzzzzl0000zzzz0000000000000yzzz00000033zzww00000000zzzz000000003zzzwwyzzww00zzzzf000zzzz00000000000001zzz0000033zzww000000000yzzz30000003zzzw001zzww0007zzz900zzzz00000000000001zzz000033zzzw00000000000zzzz300000zzzw0001zzw00007zzzb00zzzzzzzzzzzzzzzzzzzzz0003zzzzzz333333333333zzzzy0003zzww0003zzw00000bzzy80zzzzzzzzzzzzzzzzzzzzz0003zzzzzzzzzzzzzzzzzzzzzzw0003zzw00003zzw00000bzzy80zzzzyyyyyyyyyyyyyzzzz00001yyyzzzzzzzzzzzzzzwwyy0000zzyw00003zyw000003gzy80zzzz00000000000001zzz00000000wwwzzzywwwwwzzw0000003zzy00000zzww000003gzy80zzzz00000000000001zzz000000000003zzd00000zzw0000003zzy00003zzw0000003gzy80zzzz00000000000001zzz000000000003zzc00000zzw0000000zzy00003zzw0000003gzy80zzzzzzzzzzzzzzzzzzzzz000000000033zzc00000zzw0000000zzy0003zzww000000bzzy80zzzzzzzzzzzzzzzzzzzzz00000000013zzyc00001zzw0000000zzzy113zzw0000013bzzw80zzzzwwwwwwwwwwwwwyzzz00000000133zzj000003zzw00000000zzzz3zzyw0000137zzw900zzzz00000000000001zzz0000000033zzwj00000zzzw00000000zzzzzzzw0003333zzzw900zzzz00000000000001zzz000000033zzzs000000zzz0000000000zzzzzww03333zzzzwc000zzzz33333333333333zzz00000333zzzws000003zzz00000000000wwwww003zzzzzzwj0000zzzzzzzzzzzzzzzzzzzzz000333zzzzww003333zzzw0000000000000000003zzzzwwo00000yzzzzzzzzzzzzzzzzzzzy0000yzzzxww000nzzzzzzw00000000000000000001wwww0000000wwwwwwwwwwwwwwwwwwwww00000wwww00000mzzzzwww0000000000000000000000000000000000000000000000000000000000w0000000kwwwwww00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","T":{"Da":"000000000000000000000000000000000000000000000000000000000000005xzzzzzzzzz50000000000000000005xzzzzzzzzzzzx00000000000000005xzzzzzzzzzzzzu0000000000000005xzxxxxxxxxzzzzx000000000000005xzu00000000uzzzu00000000000005xzu000000000zzzz00000555555005xzu0000000002zzzu00055zzzzz005xzu00000000025zzu0005zzzzzz005xzu00000000025zzu0005zzuq0d005xzu00000000025zzu0000000000005xzu00000000025zzu0000000255005xzu00000000025zzu00005555dz005xzu00000000025zzu00055zzzzz005xzu00000000025zzu0055zzzxuu005xzu0000000005zzxu015zzuu000005xzu0000000555zzuu025zzu0000005xzz555555555zzuu0025zzu0055005xzz555555zzzzuu00005zzz5555005xzzzzzzzzzzzxuu00005zzzzzzz005xzzzzzzzzzzuu00000000zzzzzu000ruuuuuuuuuu00000000000uuuum000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","Vo":"0000000000000000000000000000000000000000000000000000000000000tzzz000000000000zzz00000000000tzzz00000000000zzzz000000000000tzz00000000000zzzz000000000000tzzz000000000zzzz0000000000000tzzz000000000zzzz00000000000000wzzz00000000zzzz00000000000000wzzz0000000zzzz00000000zzzz000wzzz0000000zzzz0000000zzzzz0000zzzz000000zzz0000000zzzzzz0000zzzz00000zzzz000000zzzz0000000zzzz00000zzzz000000zzz000000000zzzz0000zzz0000000zzz000000000zzzz000zzzz000000zzzz0000000000zzz000zzzz000000zzzz0000000000zzzz00zzz0000000zzzz0000000000zzzz0zzzz00000000zzz00000000000zzzzzzzz00000000zzzz0000000000zzzzzzz000000000zzzzt000000000zzzzzzz0000000000zzzzzz00000000zzzzz000000000000zzzzz00000000zzzzz00000000000000zzz000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","Pf":"000000000000000000000000000000000000000000000000000000000000000tzzzzzz00000000000zzzz00000000tzzzzzzzz00000000zzzzz00000000tzzzzzzzzz000000zzzzz000000000tzzzzzzzzzz00000zzzz0000000000tzz00000zzz00000zzz00000000000tzz00000zzzz0000zzz00000000000tzz00000zzzz00zzzzzzzz00000000tzz00000zzzz00zzzzzzzz00000000tzz00000zzz000zzzzzzzz00000000tzz0000zzzz00000zzz00000000000tzzzzzzzzzz00000zzz00000000000tzzzzzzzzz000000zzz00000000000tzzzzzzz00000000zzz00000000000tzz0000000000000zzz00000000000tzz0000000000000zzz00000000000tzz0000000000000zzz00000000000tzz0000000000000zzz00000000000tzz0000000000000zzz000000zz000tzz0000000000000zzz00000zzz000tzz0000000000000zzz00000zzz000tzz0000000000000zzz00000zzz000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}};
+const RH=28,JW=74,TW0=74,TWW=30,dec=s=>Float32Array.from(s,c=>(parseInt(c,36)+.5)/36);
+const LJ=dec(LTPL.J),LT=Object.entries(LTPL.T).map(([k,s])=>({k,g:dec(s)}));
+const ICONS=[['Da',[.72,0,0,0]],['Vo',[0,0,.81,0]],['Pf',[0,.76,0,0]],['STARS!',[0,.16,.42,.28]]];
+const LAYOUTS=[{tx0:.5,ty0:9,tx1:2.22,ty1:11.2,iy0:8.2,iy1:10.4},{tx0:.38,ty0:8.15,tx1:2.2,ty1:10.7,iy0:7.3,iy1:9.5}];
+function iconType(px,W,Hh,D,s,Y){const H=D.h,y0=Math.max(0,D.y+Math.trunc(Y.iy0*H)),y1=Math.min(Hh,D.y+Math.trunc(Y.iy1*H)),x0=D.x+Math.trunc(2.38*s),x1=Math.min(W,D.x+Math.trunc(2.85*s));
+ const f=[0,0,0,0];let n=0;
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){n++;const j=(y*W+x)*4,r=px[j],g=px[j+1],b=px[j+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn+1e-6;
+  if(c/(mx+1e-6)<=.45||mx<=150)continue;let hu=mx===r?((g-b)/c%6+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;hu*=60;
+  if(hu>=330||hu<15)f[0]++;else if(hu>=38&&hu<62)f[1]++;else if(hu>=185&&hu<200)f[2]++;else if(hu>=200&&hu<225)f[3]++}
+ for(let i=0;i<4;i++)f[i]/=n||1;
+ let best=null;for(const [k,v] of ICONS){const d=Math.hypot(...v.map((x,i)=>x-f[i]));if(!best||d<best.d)best={k,d}}
+ return{k:best.d<.3?best.k:'?',d:best.d}}
+function liveLines(px,W,Hh,D,s,Y){const H=D.h,x0=D.x+Math.trunc(Y.tx0*s),y0=D.y+Math.trunc(Y.ty0*H),x1=Math.min(W,D.x+Math.trunc(Y.tx1*s)),y1=Math.min(Hh,D.y+Math.trunc(Y.ty1*H));
+ const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return[];const m=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=((y+y0)*W+x+x0)*4,r=px[j],g=px[j+1],b=px[j+2];
+  if((r*3+g*6+b)/10<150&&Math.max(r,g,b)-Math.min(r,g,b)<100)m[y*w+x]=1}
+ const rowHas=y=>{for(let x=0;x<w;x++)if(m[y*w+x])return true;return false};
+ const bands=[];for(let i=0;i<h;){if(rowHas(i)){let j=i;while(j<h&&rowHas(j))j++;
+  if(j-i>3){const p=bands[bands.length-1];if(p&&i-p[1]<=3)p[1]=j;else bands.push([i,j])}i=j}else i++}
+ const f=36/H;
+ return bands.slice(0,2).map(([b0,b1])=>{let c0=w,c1=-1;for(let y=b0;y<b1;y++)for(let x=0;x<w;x++)if(m[y*w+x]){if(x<c0)c0=x;if(x>c1)c1=x}
+  const hh=Math.min(h-b0,Math.trunc(RH/f)+1),lw=c1-c0+1,tw=Math.max(1,Math.round(lw*f)),th=Math.max(1,Math.round(hh*f));
+  const o=new Float32Array(RH*tw);
+  for(let ty=0;ty<Math.min(RH,th);ty++){const ya=Math.floor(ty*hh/th),yb=Math.max(ya+1,Math.floor((ty+1)*hh/th));
+   for(let tx=0;tx<tw;tx++){const xa=Math.floor(tx*lw/tw),xb=Math.max(xa+1,Math.floor((tx+1)*lw/tw));let sum=0;
+    for(let y=ya;y<yb;y++)for(let x=xa;x<xb;x++)sum+=m[(y+b0)*w+x+c0];o[ty*tw+tx]=sum/((yb-ya)*(xb-xa))}}
+  return{g:o,w:tw}})}
+function err(l,off,t,tw){let s=0;for(let y=0;y<RH;y++)for(let x=0;x<tw;x++){const e=l.g[y*l.w+off+x]-t[y*tw+x];s+=e*e}return s/(RH*tw)}
+function liveSkill(px,W,Hh,D,V){const s=V.x-D.x,C=LAYOUTS.map(Y=>{const ic=iconType(px,W,Hh,D,s,Y),L=liveLines(px,W,Hh,D,s,Y);return{ic,L,ok:L.length>0&&L[0].w>=JW+TWW+4}});
+ const cand=C.filter(c=>c.ok).sort((a,b)=>a.ic.d-b.ic.d),pick=cand[0]||C.slice().sort((a,b)=>a.ic.d-b.ic.d)[0],icon=pick.ic.k,L=pick.L;
+ if(!L.length||L[0].w<JW+TWW+4)return{icon,stat:'?',mag:'?',text:''};
+ const l1=L[0];let bo=0,be=1e9;for(let off=0;off<Math.min(170,l1.w-JW-TWW);off++){const e=err(l1,off,LJ,JW);if(e<be){be=e;bo=off}}
+ let st='?',sb=1e9;for(const t of LT){for(let d=-3;d<=3;d++){const o=bo+TW0+d;if(o<0||o+TWW>l1.w)continue;const e=err(l1,o,t.g,TWW);if(e<sb){sb=e;st=t.k}}}
+ if(sb>.15)st='?';const adj=st==='Pf'?12.5:0;let mag='?';
+ if(L.length>1){if(Math.abs(l1.w+L[1].w+adj-592)<25)mag='L'}
+ else{const c=[[195,'0'],[245,'1'],[270,'2']].map(([v,k])=>[Math.abs(l1.w+adj-v),k]).sort((a,b)=>a[0]-b[0])[0];if(c[0]<12)mag=c[1]}
+ const S=st==='?'?'？':st;
+ const text=mag==='L'?`D.L.F.S時自分の${S}超アップ、ライブ時かなりアップ`:mag==='?'?(L.length>1?`D.L.F.S時自分の${S}…（要確認）`:`自分の${S}.？アップ（要確認）`):`自分の${S}.${['','少し','かなり'][+mag]}アップ`;
+ return{icon,stat:st,mag,text,unsure:st==='?'||mag==='?'||icon==='?'}}
+const TW=16,TH=24;
+const T0=Object.entries(TPL).map(([d,o])=>({d,a:o.a,g:Float32Array.from(o.p,c=>(parseInt(c,36)+.5)/36)}));
+function label(m,w,h){const N=w*h,lab=new Int32Array(N),st=new Int32Array(N),L=[];let id=0;
+ for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;id++;let sp=0,x0=w,y0=h,x1=0,y1=0,n=0;st[sp++]=i;lab[i]=id;
+  while(sp){const p=st[--sp],x=p%w,y=(p/w)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=id;st[sp++]=p-1}
+   if(x<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=id;st[sp++]=p+1}
+   if(y>0&&m[p-w]&&!lab[p-w]){lab[p-w]=id;st[sp++]=p-w}
+   if(y<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=id;st[sp++]=p+w}}
+  L.push({id,x0,y0,x1:x1+1,y1:y1+1,n})}
+ return{lab,L}}
+function findLabels(px,w,h){const N=w*h,ms=[new Uint8Array(N),new Uint8Array(N),new Uint8Array(N)];
+ for(let i=0,j=0;i<N;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2];
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;if(mx<190||c<mx*.6)continue;
+  let hu=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;hu*=60;
+  if(hu>325&&hu<355)ms[0][i]=1;else if(hu>185&&hu<205)ms[1][i]=1;else if(hu>44&&hu<62)ms[2][i]=1}
+ const [d,v,p]=ms.map(m=>label(m,w,h).L.map(c=>({x:c.x0,y:c.y0,w:c.x1-c.x0,h:c.y1-c.y0,f:c.n/((c.x1-c.x0)*(c.y1-c.y0))}))
+  .filter(b=>b.h>8&&b.w/b.h>.8&&b.w/b.h<2.2&&b.f>.5));
+ let best=null;
+ for(const D of d)for(const V of v)for(const P of p){const H=D.h;
+  if(Math.max(Math.abs(V.y-D.y),Math.abs(P.y-D.y))>H*.3)continue;
+  if(!(D.x<V.x&&V.x<P.x))continue;const s1=V.x-D.x,s2=P.x-V.x;
+  if(Math.abs(s1-s2)>.15*s1)continue;if(Math.abs(V.h-H)>.2*H||Math.abs(P.h-H)>.2*H)continue;best=[D,V,P]}
+ return best}
+function rs(get,w,h){const o=new Float32Array(TW*TH);
+ for(let ty=0;ty<TH;ty++){const y0=Math.floor(ty*h/TH),y1=Math.max(y0+1,Math.floor((ty+1)*h/TH));
+  for(let tx=0;tx<TW;tx++){const x0=Math.floor(tx*w/TW),x1=Math.max(x0+1,Math.floor((tx+1)*w/TW));let s=0;
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)s+=get(x,y);o[ty*TW+tx]=s/((y1-y0)*(x1-x0))}}
+ return o}
+function glyphs(px,W,Hh,x0,x1,y0,y1,total){x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W,x1);y1=Math.min(Hh,y1);
+ const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return[];const m=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=((y+y0)*W+x+x0)*4,r=px[j],g=px[j+1],b=px[j+2];
+  const lum=(r*3+g*6+b)/10,mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(lum<120&&mx-mn<90)m[y*w+x]=1}
+ const {lab,L}=label(m,w,h);if(!L.length)return[];
+ const H=Math.max(...L.map(c=>c.y1-c.y0));
+ let cs=L.filter(c=>c.y1-c.y0>.12*H).sort((a,b)=>a.x0-b.x0),mg=[];
+ for(const c of cs){const p=mg[mg.length-1];
+  if(p&&c.x0<p.x1-1){p.x0=Math.min(p.x0,c.x0);p.y0=Math.min(p.y0,c.y0);p.x1=Math.max(p.x1,c.x1);p.y1=Math.max(p.y1,c.y1);p.ids.add(c.id)}
+  else mg.push({x0:c.x0,y0:c.y0,x1:c.x1,y1:c.y1,ids:new Set([c.id])})}
+ if(total&&mg.length){const run=[mg[mg.length-1]];
+  for(let i=mg.length-2;i>=0;i--){if(run[0].x0-mg[i].x1>.5*H)break;run.unshift(mg[i])}mg=run}
+ return mg.filter(c=>c.y1-c.y0>.6*H).map(c=>{const gw=c.x1-c.x0,gh=c.y1-c.y0;
+  return{g:rs((x,y)=>c.ids.has(lab[(y+c.y0)*w+x+c.x0])?1:0,gw,gh),a:gw/gh}})}
+function classify(G,learned){let r=[];
+ for(const t of T0.concat(learned||[])){let s=0;for(let i=0;i<G.g.length;i++){const e=G.g[i]-t.g[i];s+=e*e}
+  s=s/G.g.length+.5*(G.a-t.a)**2;r.push([t.d,s])}
+ r.sort((a,b)=>a[1]-b[1]);const best=r[0],second=r.find(x=>x[0]!==best[0]);
+ return{d:best[0],s:best[1],m:second?second[1]-best[1]:1}}
+function analyze(px,w,h,learned){const t=findLabels(px,w,h);if(!t)return null;
+ const [D,V,P]=t,H=D.h,s=V.x-D.x,pad=Math.trunc(.45*H),yc0=D.y-pad,yc1=D.y+H+pad;
+ const R=[[D.x-Math.trunc(2.2*s),D.x-Math.trunc(.1*H),D.y-Math.trunc(.7*H),D.y+H+Math.trunc(.7*H),true]];
+ for(const [B,nx] of [[D,V.x],[V,P.x],[P,P.x+s]])R.push([B.x+B.w,nx-Math.trunc(.05*H),yc0,yc1,false]);
+ const stats=R.map(r=>{const gs=glyphs(px,w,h,...r);const cl=gs.map(g=>classify(g,learned));
+  return{text:cl.map(c=>c.d).join(''),gs,low:cl.some(c=>c.m<.02)}});
+ try{stats.live=liveSkill(px,w,h,D,V)}catch(e){stats.live={icon:'?',text:'',unsure:true}}
+ return stats}
+const $=id=>document.getElementById(id),KEY='fes-calc-v1',MAXC=5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Number(Math.round(n||0)).toLocaleString('ja-JP');
+const num=v=>{const s=String(v??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'');return s?parseInt(s,10):0};
+const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','かなりアップ'],['c','超アップ'],['dlfs','D.L.F.S時超・ライブ時かなり']];
+const TEN={s:1,u:2,k:3,c:5,dlfs:5,none:0};
+const COL={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'},CS=['Da','Vo','Pf'];
+const PRESETS={solo:{name:'ソロと同じ部屋',rooms:[['スフィアステージ','Da','Pf'],['スペシャルルーム','Vo','Da'],['メガストリームメインスタジオ','Pf','Vo'],['競技場','Da','']]},
+ mellow:{name:'土曜放送：MELLOW DEAR US（上級）',rooms:[['競技場','Da','Vo'],['スフィアステージ','Vo','Pf'],['メガストリームメインスタジオ','Vo',''],['パサージュエリア','Pf','Vo']]}};
+const mkRooms=p=>PRESETS[p].rooms.map(([name,main,sub],i)=>({id:'r'+i,name,main,sub,Da:0,Vo:0,Pf:0,prev:false}));
+let st={cards:[],notes:{Da:100,Vo:100,Pf:100},skMode:'ev',skRate:60,mode:'fwd',target:0,how:'min',lesson:1,gauge:0,fever:1,sp:'none',rooms:mkRooms('solo'),talk:'fever'},seq=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,notes:{...st.notes,...(o.notes||{})}};seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const attrOf=c=>c.Da>=c.Vo&&c.Da>=c.Pf?'Da':c.Vo>=c.Pf?'Vo':'Pf';
+const tot=c=>c.Da+c.Vo+c.Pf;
+function skillVal(c){const t=TEN[c.lv]||0,v=c[c.st||attrOf(c)]||0;return Math.floor(v*t/10)}
+function notesVal(c,n){return Math.ceil(c.Da*n.Da/1000)+Math.ceil(c.Vo*n.Vo/1000)+Math.ceil(c.Pf*n.Pf/1000)}
+function slotBonus(c){return c.slot&&c.slot!=='SUP'&&c.slot===attrOf(c)?Math.ceil(c[c.slot]/2):0}
+function memBonus(c){return c.mem?Math.ceil(tot(c)/5):0}
+function power(){return st.cards.reduce((s,c)=>s+tot(c)+slotBonus(c)+memBonus(c),0)}
+function skillSum(mode){const all=st.cards.reduce((s,c)=>s+skillVal(c),0);mode=mode||st.skMode;return mode==='all'?all:mode==='none'?0:all*(st.skRate||0)/100}
+function calc(nn){const n=nn||st.notes,total=power(),notes=st.cards.reduce((s,c)=>s+notesVal(c,n),0),skill=skillSum();return{total,notes,skill,score:total+notes+skill}}
+function newCard(o){return{id:seq++,name:'',Da:0,Vo:0,Pf:0,st:'',lv:'k',slot:'',mem:false,thumb:'',unsure:false,...o}}
+function renderTop(){const r=calc();$('score').textContent=fmt(r.score);$('pTotal').textContent=fmt(r.total);$('pNotes').textContent=fmt(r.notes);$('pSkill').textContent=fmt(r.skill);
+ const s=r.score||1;$('bar').innerHTML=[[r.total,'var(--sky)'],[r.notes,'#fff'],[r.skill,'var(--accent)']].map(([v,c])=>`<i style="width:${v/s*100}%;background:${c}"></i>`).join('');
+ const lo=r.total+r.notes,hi=lo+skillSum('all');$('range').textContent=st.cards.length?`スキルの幅：1人も発動しない ${fmt(lo)} 〜 5人とも発動 ${fmt(hi)}`:'';
+ const w=[];if(st.cards.length>MAXC)w.push(`編成は5枚です（いま${st.cards.length}枚）。`);
+ if(st.cards.some(c=>!c.slot))w.push('枠の属性が未設定のカードがあります（属性ボーナスなしで計算）。');
+ if(st.cards.some(c=>c.unsure))w.push('黄色い枠は読み取りの自信が低い項目です。');
+ $('warn').textContent=w.join(' ');$('cnt').textContent=st.cards.length?`${st.cards.length}／5枚`:'';renderRev();renderRooms()}
+function card(c,i){const ss=c.st||attrOf(c),sb=slotBonus(c),mb=memBonus(c);
+ return`<div class="c" data-id="${c.id}"><div class="h">${c.thumb?`<img src="${c.thumb}" alt="">`:''}<input data-f="name" value="${esc(c.name)}" placeholder="カード${i+1}" aria-label="カード名"><button class="del" data-a="del" type="button" aria-label="削除">×</button></div>
+<div class="st">${CS.map(k=>`<label><span style="background:${COL[k]};${k==='Pf'?'color:#3a3000':''}">${k}</span><input data-f="${k}" inputmode="numeric" value="${c[k]?fmt(c[k]):''}" class="${c.unsure&&!c[k]?'low':''}"></label>`).join('')}</div>
+<div class="sk"><label>枠<select data-f="slot" class="${c.slot?'':'low'}"><option value=""${!c.slot?' selected':''}>未設定</option>${CS.map(k=>`<option value="${k}"${c.slot===k?' selected':''}>${k}枠</option>`).join('')}<option value="SUP"${c.slot==='SUP'?' selected':''}>SUPPORT</option></select></label><label>ライブスキル<span style="display:flex;gap:4px"><select data-f="st" style="max-width:5em" class="${c.unsure?'low':''}">${CS.map(k=>`<option${k===ss?' selected':''}>${k}</option>`).join('')}</select><select data-f="lv" class="${c.unsure?'low':''}">${LV.map(([v,t])=>`<option value="${v}"${v===c.lv?' selected':''}>${t}</option>`).join('')}</select></span></label><label class="chk"><input type="checkbox" data-f="mem"${c.mem?' checked':''}>ボーナスメンバー</label></div>
+<div class="res"><span>総合値 <b>${fmt(tot(c))}</b></span>${sb?`<span>属性ボーナス <b>＋${fmt(sb)}</b></span>`:''}${mb?`<span>メンバー <b>＋${fmt(mb)}</b></span>`:''}<span>ノーツ <b>${fmt(notesVal(c,st.notes))}</b></span><span>スキル <b>${fmt(skillVal(c))}</b></span></div></div>`}
+function render(){$('list').innerHTML=st.cards.length?st.cards.map(card).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、ステータスとライブスキルを読み取って追加します（5枚まで）。<br>手入力でも追加できます。枠の属性は編成画面に合わせて選んでください。</div>';renderTop();save()}
+const byId=id=>st.cards.find(c=>c.id===id);
+$('list').addEventListener('change',e=>{const t=e.target,row=t.closest('.c');if(!row)return;const c=byId(+row.dataset.id),f=t.dataset.f;if(!c||!f)return;
+ if(f==='name')c.name=t.value.trim();else if(f==='mem')c.mem=t.checked;else if(f==='st'||f==='lv'||f==='slot')c[f]=t.value;else c[f]=num(t.value);if(f!=='name')c.unsure=false;render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a=del]');if(!b)return;const c=byId(+b.closest('.c').dataset.id);st.cards=st.cards.filter(x=>x!==c);render();$('msg').textContent='カードを削除しました'});
+$('add').addEventListener('click',()=>{if(st.cards.length>=MAXC){$('msg').textContent='編成は5枚までです';return}st.cards.push(newCard({}));render()});
+for(const k of CS){const el=$('n'+k);el.value=st.notes[k];el.addEventListener('input',()=>{st.notes[k]=num(el.value);renderTop();renderCardsLight();save()})}
+function renderCardsLight(){document.querySelectorAll('#list .c').forEach(el=>{const c=byId(+el.dataset.id);if(!c)return;const b=el.querySelectorAll('.res b');const sp=[...el.querySelectorAll('.res span')].find(s=>s.textContent.startsWith('ノーツ'));if(sp)sp.querySelector('b').textContent=fmt(notesVal(c,st.notes))})}
+$('skMode').value=st.skMode;$('skRate').value=st.skRate;
+$('skMode').addEventListener('change',e=>{st.skMode=e.target.value;renderTop();save()});
+$('skRate').addEventListener('input',e=>{st.skRate=Math.min(100,num(e.target.value));renderTop();save()});
+$('clear').addEventListener('click',()=>{if(!st.cards.length)return;st.cards=[];render();$('msg').textContent='全部消しました'});
+$('copy').addEventListener('click',async()=>{const r=calc(),cl=s=>String(s).replace(/[\t\n]/g,' ');
+ const rows=[['カード','枠','Da','Vo','Pf','スキル対象','ライブスキル','スキルボーナス','属性ボーナス','メンバーボーナス'],...st.cards.map((c,i)=>[c.name||'カード'+(i+1),c.slot==='SUP'?'SUPPORT':c.slot?c.slot+'枠':'',c.Da,c.Vo,c.Pf,c.st||attrOf(c),(LV.find(x=>x[0]===c.lv)||[])[1],skillVal(c),slotBonus(c),memBonus(c)]),[],['ノーツ数','Da '+st.notes.Da,'Vo '+st.notes.Vo,'Pf '+st.notes.Pf],['総合力',r.total],['ノーツボーナス',r.notes],['ライブスキル（'+$('skMode').selectedOptions[0].text+'）',Math.round(r.skill)],['予想スコア',Math.round(r.score)]];
+ try{await navigator.clipboard.writeText(rows.map(x=>x.map(cl).join('\t')).join('\n'));$('msg').textContent='コピーしました'}catch(e){$('msg').textContent='コピーできませんでした'}});
+async function load(file){const bmp=await createImageBitmap(file),cv=$('cv');cv.width=bmp.width;cv.height=bmp.height;
+ const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0);const d=x.getImageData(0,0,bmp.width,bmp.height).data;
+ const r=analyze(d,bmp.width,bmp.height);const tw=96,th=Math.round(bmp.height*tw/bmp.width),t=document.createElement('canvas');t.width=tw;t.height=th;t.getContext('2d').drawImage(bmp,0,0,tw,th);
+ const thumb=t.toDataURL('image/jpeg',.6);if(!r)return newCard({thumb,unsure:true,lv:'none'});
+ const v=r.map(s=>num(s.text)),lv=r.live||{},sum=v[0]===v[1]+v[2]+v[3];
+ const lvMap={'0':'u','1':'s','2':'k','L':'dlfs'},o={Da:v[1],Vo:v[2],Pf:v[3]};
+ return newCard({...o,thumb,st:lv.stat&&lv.stat!=='?'?lv.stat:attrOf(o),lv:lvMap[lv.mag]||'none',unsure:!sum||!!lv.unsure||r.some(s=>s.low)})}
+async function addFiles(fs){fs=[...fs].filter(f=>f.type.startsWith('image/'));let n=0,bad=0,skip=0;
+ for(const f of fs){if(st.cards.length>=MAXC){skip++;continue}$('msg').textContent=`読み取り中… ${++n}/${fs.length}`;await new Promise(r=>setTimeout(r,20));
+  try{const c=await load(f);if(c.unsure)bad++;st.cards.push(c)}catch(e){bad++;st.cards.push(newCard({unsure:true,lv:'none'}))}render()}
+ if(fs.length)$('msg').textContent=`${n}枚を追加しました`+(bad?`（${bad}枚は要確認）`:'')+(skip?`。5枚を超えた${skip}枚は追加していません`:'')}
+$('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.items||[])].filter(x=>x.kind==='file').map(x=>x.getAsFile());if(fs.length)addFiles(fs)});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length){e.preventDefault();addFiles(e.dataTransfer.files)}});
+
+/* reverse */
+function solve(how){const T=st.target,z={Da:0,Vo:0,Pf:0},f=o=>calc(o).score;
+ if(how==='min'){if(f(z)>=T)return{n:0,score:f(z),notes:z};let best=null;
+  for(const k of CS){let lo=0,hi=100000;if(f({...z,[k]:hi})<T)continue;while(hi-lo>1){const m=(lo+hi)>>1;if(f({...z,[k]:m})>=T)hi=m;else lo=m}if(!best||hi<best.n)best={n:hi,notes:{...z,[k]:hi}}}
+  if(!best)return null;const S={Da:0,Vo:0,Pf:0};st.cards.forEach(c=>CS.forEach(k=>S[k]+=c[k]));const [k1,k2,k3]=CS.slice().sort((x,y)=>S[y]-S[x]);
+  for(let N=best.n-1;N>=Math.max(0,best.n-40);N--){let hit=null;for(let b=0;b<=Math.min(N,30)&&!hit;b++)for(let c=0;c<=Math.min(N-b,30);c++){const o={[k1]:N-b-c,[k2]:b,[k3]:c};if(f(o)>=T){hit=o;break}}if(hit)best={n:N,notes:hit};else break}
+  return{n:best.n,notes:best.notes,score:f(best.notes)}}
+ const at=n=>how==='all'?{Da:n,Vo:n,Pf:n}:{...st.notes,[how]:n};if(f(at(0))>=T)return{n:0,score:f(at(0)),notes:at(0)};if(f(at(100000))<T)return null;
+ let lo=0,hi=100000;while(hi-lo>1){const m=(lo+hi)>>1;if(f(at(m))>=T)hi=m;else lo=m}return{n:hi,score:f(at(hi)),notes:at(hi)}}
+function renderRev(){const top=$('top');top.classList.toggle('mode-rev',st.mode==='rev');top.classList.toggle('mode-room',st.mode==='room');
+ $('tF').setAttribute('aria-selected',st.mode==='fwd');$('tR').setAttribute('aria-selected',st.mode==='rev');$('tP').setAttribute('aria-selected',st.mode==='room');
+ document.querySelectorAll('#how2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.how));
+ const S={Da:0,Vo:0,Pf:0};st.cards.forEach(c=>CS.forEach(k=>S[k]+=c[k]));const best=CS.slice().sort((x,y)=>S[y]-S[x])[0];
+ $('eff').textContent=st.cards.length?`ノーツ1個あたり：Da 約${fmt(S.Da/1000)}点・Vo 約${fmt(S.Vo/1000)}点・Pf 約${fmt(S.Pf/1000)}点（${best}が一番お得）。ライブスキルは上で選んだ見込みで計算します`:'';
+ if(st.mode!=='rev')return;const lab=$('needLab'),need=$('need'),box=$('needs');
+ if(!st.cards.length){need.textContent='―';lab.textContent='先にカードを追加してください';box.innerHTML='';return}
+ if(!st.target){need.textContent='―';lab.textContent='目標スコアを入力してください';box.innerHTML='';return}
+ const r=solve(st.how);if(!r){need.textContent='届きません';lab.textContent='この編成ではノーツを集めても届きません';box.innerHTML='';return}
+ lab.textContent=st.how==='min'?'3色の合計で最小の数':st.how==='all'?'3色それぞれ必要な数':st.how+'ノーツの必要数';need.textContent=(st.how==='all'?'各 ':st.how==='min'?'合計 ':'')+fmt(r.n)+'個';
+ box.innerHTML=CS.map(k=>`<div style="border-color:${COL[k]}">${k}ノーツ<b>${fmt(r.notes[k])}</b></div>`).join('')+`<div style="border-color:var(--accent);grid-column:1/-1">このときの予想スコア<b>${fmt(r.score)}</b></div>`}
+$('tF').addEventListener('click',()=>{st.mode='fwd';renderTop();save()});$('tR').addEventListener('click',()=>{st.mode='rev';renderTop();save();$('target').focus()});$('tP').addEventListener('click',()=>{st.mode='room';renderTop();save()});
+$('target').value=st.target?fmt(st.target):'';$('target').addEventListener('input',e=>{st.target=num(e.target.value);renderRev();save()});
+$('target').addEventListener('change',e=>{e.target.value=st.target?fmt(st.target):''});
+$('how2').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;st.how=b.dataset.m;renderRev();save()});
+
+/* rooms */
+const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12},4:{0:10,1:12,2:13,3:14}};
+const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const k=Math.max(...Object.keys(t).map(Number));return t[k]+(m-k)};
+const TOTAL=20,FMAX=100,SPL=10;
+function drops(R,c,L){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
+ let main=R.sub?main2(n,m):10+n+2*m,sub=R.sub?Math.round(3.5*p+.8*ms):0,g=9-n;
+ if(L>SPL){if(st.sp==='s')main+=1;else if(st.sp==='m'){main+=1;if(R.sub)sub+=1;g+=1}else if(st.sp==='k'){main=Math.ceil(main*11/10);sub=Math.ceil(sub*11/10);g+=1}}
+ const k=(st.fever||1)*(c.prev?2:1);return{main:main*k,sub:sub*k,n,gain:(st.fever>1?0:g*(c.prev?2:1))}}
+function noteValue(d,R){const nn={...st.notes};nn[R.main]+=d.main;if(R.sub)nn[R.sub]+=d.sub;return calc(nn).score-calc().score}
+function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever>1;
+ $('pLesson').textContent=TOTAL+1-L;if(document.activeElement!==$('pGauge'))$('pGauge').value=st.gauge;$('spRes').value=st.sp;
+ document.querySelectorAll('#mods button').forEach(b=>b.setAttribute('aria-pressed',String(st.fever)===b.dataset.v));
+ const ma={Da:0,Vo:0,Pf:0};st.cards.forEach(c=>ma[attrOf(c)]++);const ra={Da:0,Vo:0,Pf:0};st.rooms.forEach(R=>CS.forEach(k=>ra[k]+=R[k]));
+ const over=CS.filter(k=>ra[k]>ma[k]);
+ $('mainAttrs').textContent=st.cards.length?`編成のキャラ：Da ${ma.Da}人・Vo ${ma.Vo}人・Pf ${ma.Pf}人`+(over.length?`（${over.join('・')}のキャラが多すぎます）`:''):'先にカードを追加すると、部屋に出るキャラの属性がわかります';
+ if(L===SPL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>10回目は特別レッスンです</b><p class="rdrop">成功すると11回目からボーナスがつきます。<br>少し（1人）：メインノーツ＋1<br>中（3人）：メイン・サブとも＋1、ゲージ＋1<br>かなり（5人）：ノーツ1.1倍（切り上げ）、ゲージ＋1<br>結果を上の「特別レッスンの結果」で選んでから、次のレッスンに進んでください。失敗するとゲージが約＋12〜14増えた例があります（未確定）。</p></div>`;return}
+ const avgV=st.cards.length?CS.reduce((s,k)=>s+st.cards.reduce((a,c)=>a+c[k],0)/1000,0)/3:0;
+ const res=st.rooms.map(R=>{const d=drops(R,R,L);if(!d)return{R,d:null};const v=noteValue(d,R);return{R,d,v}});
+ const bestV=Math.max(0,...res.filter(r=>r.d).map(r=>r.v)),w=inF?0:.075*bestV;
+ const talkV=st.talk==='notes'?{v:10*avgV,g:0}:{v:0,g:inF?0:10};const lr={v:talkV.v,gain:talkV.g};
+ res.forEach(r=>{if(r.d)r.score=r.v+r.d.gain*w});lr.score=lr.v+lr.gain*w;
+ const all=[...res.filter(r=>r.d),lr],top=st.cards.length&&all.length?all.reduce((a,b)=>b.score>a.score?b:a):null;
+ const g2=n=>st.gauge+n;
+ $('fplan').textContent=inF?'FEVER中は、ゲージは増えません。ノーツが一番多い部屋がおすすめです。':`ゲージあと${Math.max(0,FMAX-st.gauge)}でFEVER。人数ごとのゲージ：1人8・2人7・3人6・4人5${L>SPL&&(st.sp==='m'||st.sp==='k')?'（特別レッスン成功で＋1ずつ）':''}。最後のレッスン（あと1）で100を超えると、次の周はFEVERから始まります。`;
+ const tg=(c)=>`style="background:${COL[c]};${c==='Pf'?'color:#2a2100':''}"`;
+ $('rooms').innerHTML=res.map(({R,d,v,score})=>`<div class="rm${top&&top.R===R?' best':''}" data-r="${R.id}"><div class="rmh"><b>${esc(R.name)||'部屋'}</b><span class="tag" ${tg(R.main)}>メイン${R.main}</span>${R.sub?`<span class="tag" ${tg(R.sub)}>サブ${R.sub}</span>`:'<span class="tag" style="background:rgba(0,0,0,.25)">サブなし</span>'}${top&&top.R===R?'<span class="badge">おすすめ</span>':''}</div>
+<div class="cfg"><input data-c="name" value="${esc(R.name)}" aria-label="部屋の名前"><select data-c="main" aria-label="メインの色">${CS.map(k=>`<option value="${k}"${R.main===k?' selected':''}>メイン${k}</option>`).join('')}</select><select data-c="sub" aria-label="サブの色"><option value=""${!R.sub?' selected':''}>サブなし</option>${CS.filter(k=>k!==R.main).map(k=>`<option value="${k}"${R.sub===k?' selected':''}>サブ${k}</option>`).join('')}</select></div>
+<div class="ppl">${CS.map(k=>`<div class="stp" style="border-color:${COL[k]}"><span class="sl">${k}のキャラ</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><b>${R[k]}</b><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
+<div class="rdrop">${d?`${R.main}ノーツ <b>${d.main}</b>${R.sub?`＋${R.sub}ノーツ <b>${d.sub}</b>`:''}（${d.n}人）${inF?'':`・ゲージ ＋${d.gain}${g2(d.gain)>=FMAX?' <span class="gs ok">FEVER突入</span>':''}`}<br>${st.cards.length?`<span class="g">＋${fmt(v)}</span> 点`:''}`:'キャラの属性を入れてください（無人の部屋を選ぶと予習になり、次にここへ入るとノーツもゲージも×2）'}</div>
+<label class="prev"><input type="checkbox" data-prev${R.prev?' checked':''}>予習あり（ノーツもゲージも×2）</label></div>`).join('')+
+ `<div class="rm lr${top===lr?' best':''}"><div class="rmh"><b>レッスン室</b><span class="tag" style="background:rgba(0,0,0,.25)">ミニトーク確定</span>${top===lr?'<span class="badge">おすすめ</span>':''}</div>
+<div class="opts" id="talk"><button type="button" data-t="fever" aria-pressed="${st.talk==='fever'}">FEVER＋10の答え</button><button type="button" data-t="notes" aria-pressed="${st.talk==='notes'}">ノーツ10個の答え</button></div>
+<div class="rdrop">${st.talk==='fever'?(inF?'FEVER中はゲージが増えないので、効果はありません':`ゲージ ＋10${g2(10)>=FMAX?' <span class="gs ok">FEVER突入</span>':''}`):`ランダムな色のノーツ10個（3色の平均で <span class="g">＋${fmt(lr.v)}</span> 点）`}</div></div>`}
+$('rooms').addEventListener('click',e=>{const t=e.target.closest('button[data-t]');if(t){st.talk=t.dataset.t;renderRooms();save();return}
+ const b=e.target.closest('button[data-d]');if(!b)return;const R=st.rooms.find(r=>r.id===b.closest('.rm').dataset.r),k=b.dataset.k,d=+b.dataset.d,n=R.Da+R.Vo+R.Pf;
+ if(d>0&&n>=4)return;if(d>0&&st.rooms.reduce((s,r)=>s+r.Da+r.Vo+r.Pf,0)>=5)return;R[k]=Math.max(0,R[k]+d);renderRooms();save()});
+$('rooms').addEventListener('change',e=>{const el=e.target,rm=el.closest('.rm');if(!rm)return;const R=st.rooms.find(r=>r.id===rm.dataset.r);if(!R)return;
+ if(el.hasAttribute('data-prev'))R.prev=el.checked;else if(el.dataset.c){R[el.dataset.c]=el.value.trim();if(R.sub===R.main)R.sub=''}renderRooms();save()});
+$('mods').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=+b.dataset.v;st.fever=st.fever===v?1:v;renderRooms();save()});
+document.querySelector('.prog').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;st.lesson=Math.min(TOTAL,Math.max(1,st.lesson-(+b.dataset.d)));renderRooms();save()});
+$('pGauge').addEventListener('input',e=>{st.gauge=Math.min(FMAX,num(e.target.value));renderRooms();save()});
+$('spRes').addEventListener('change',e=>{st.sp=e.target.value;renderRooms();save()});
+$('preset').addEventListener('change',e=>{if(!PRESETS[e.target.value])return;st.rooms=mkRooms(e.target.value);e.target.value='';renderRooms();save()});
+render();
+}</script></main></body></html>
