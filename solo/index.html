@@ -58,6 +58,10 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .stp button{min-height:40px;width:36px;flex:none;padding:0;border:0;background:transparent;color:#fff;font-size:20px}
 .rdrop{font-size:14px;color:#cfe2ff}
 .rdrop .g{font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.sk.drs{grid-template-columns:minmax(0,1fr);margin-top:8px}
+.dh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#cfe2ff;margin:8px 0 2px}
+.dh button{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.dh button[aria-pressed=true]{background:var(--accent);color:#2a2100;border-color:var(--accent);font-weight:700}
 .prev{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfe2ff}
 .prev input{width:20px;min-height:20px;height:20px}
 .prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -182,7 +186,8 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 <ul class="how">
 <li><b>総合値</b>：編成した全カード（MAIN＋SUB）のDa・Vo・Pfの合計。ソロではメンバーボーナス・ポジションボーナスはつきません。</li>
 <li><b>ノーツボーナス</b>：カードごとに「属性の値 × 集めたその色のノーツ数 × 0.001」を切り上げて合計。SUBのカードも含みます。</li>
-<li><b>ライブスキル</b>：MAINの5枚だけが確定で発動。「スキル対象の値 × 倍率」を切り捨て。少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍。「D.L.F.S時超アップ」は超アップとして計算します。STARS!のカードのスキルは発動しません。</li>
+<li><b>ライブスキル</b>：MAINの5枚だけが確定で発動。「スキル対象の値 × 倍率」を切り捨て。少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。STARS!のカードのスキルは発動しません。</li>
+<li><b>ドロップスキル</b>：ノーツ取得スキルを持つMAINのカードが部屋にいると、その部屋のノーツが少しアップ×1.2、アップ×1.5、かなりアップ×1.8（四捨五入）。サブノーツは「3.5×(1＋0.1×(人数−1))×倍率＋0.8×サブ一致人数」。部屋えらびでは、そのカードがいる部屋のボタンを押してください。1つの部屋に2人以上いるときは大きいほうの倍率で計算します（重なり方は未確認）。</li>
 <li><b>MAINとキャラの属性</b>：部屋に出るキャラ5人の属性は、MAINの5枚の属性（一番高いステータス）と同じになります。「平均スコアが最大」は、キャラがランダムに部屋に入る20レッスンを何千回も試した平均（期待値）が一番高いMAIN、「運が最高のとき」は、毎回一番良い組み合わせでキャラが来てFEVERも全部×3だった場合の上限が一番高いMAINを選びます。</li><li><b>FEVER</b>：1レッスンで「9−人数」たまり（予習した部屋は×2、無人の部屋は0）、100で突入して5レッスン続きます。画面の「あと20」〜「あと1」の20レッスンのうち、最後の5回（あと5〜あと1）を全部FEVERにするには、「あと6」のレッスンの終わりまでに100にする必要があります。</li><li>編成は最大20枚（MAIN5枚＋SUB最大15枚、SUB枠はファン数に応じて開放）。</li>
 </ul>
 <p class="src">参考：<a href="https://ensemble-stars-basic.zendesk.com/hc/ja/articles/45861113544345">ソロプロデュースについて（公式ヘルプ）</a> ／ <a href="https://pci.hatenablog.com/entry/2025/04/10/220752">スコア計算の解説記事</a> ／ BASICスコア計算シート。スコアは予想値で、実際の結果と少しずれることがあります。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
@@ -291,13 +296,14 @@ const $=id=>document.getElementById(id),KEY='solo-calc-v1',MAXC=20;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>Number(n||0).toLocaleString('ja-JP');
 const num=v=>{const s=String(v??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'');return s?parseInt(s,10):0};
-const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','かなりアップ'],['c','超アップ'],['dlfs','D.L.F.S時超・ライブ時かなり']];
+const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','かなりアップ'],['c','超アップ']];
+const DR=[['none','なし'],['s','少しアップ ×1.2'],['u','アップ ×1.5'],['k','かなりアップ ×1.8']],DM={none:1,s:1.2,u:1.5,k:1.8};
 const COL={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'};
-let st={cards:[],notes:{Da:100,Vo:100,Pf:100},auto:true,autoMode:'ev',lesson:1,gauge:0,mode:'fwd',target:0,rooms:{sph:{Da:0,Vo:0,Pf:0,prev:false},spe:{Da:0,Vo:0,Pf:0,prev:false},mega:{Da:0,Vo:0,Pf:0,prev:false},kyo:{Da:0,Vo:0,Pf:0,prev:false}},kanari:false,fever:1,how:'min',hv:2,m:{k:'0.3',c:'0.5',u:'',s:'',d:'c',stars:'off'}},seq=1;
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,m:{...st.m,...(o.m||{})},notes:{...st.notes,...(o.notes||{})}};seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1;if(o.hv!==2){st.how='min';st.hv=2}if(!o.rooms)st.rooms=JSON.parse(JSON.stringify({sph:{Da:0,Vo:0,Pf:0,prev:false},spe:{Da:0,Vo:0,Pf:0,prev:false},mega:{Da:0,Vo:0,Pf:0,prev:false},kyo:{Da:0,Vo:0,Pf:0,prev:false}}))}}catch(e){}
+let st={cards:[],notes:{Da:100,Vo:100,Pf:100},auto:true,autoMode:'ev',lesson:1,gauge:0,mode:'fwd',target:0,rooms:{sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}},kanari:false,fever:1,how:'min',hv:2,m:{k:'0.3',c:'0.5',u:'',s:'',d:'c',stars:'off'}},seq=1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,m:{...st.m,...(o.m||{})},notes:{...st.notes,...(o.notes||{})}};st.cards.forEach(c=>{if(c.lv==='dlfs')c.lv='c'});for(const k in st.rooms)if(!st.rooms[k].dh)st.rooms[k].dh=[];seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1;if(o.hv!==2){st.how='min';st.hv=2}if(!o.rooms)st.rooms=JSON.parse(JSON.stringify({sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}}))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const attrOf=c=>c.Da>=c.Vo&&c.Da>=c.Pf?'Da':c.Vo>=c.Pf?'Vo':'Pf';
-function mult(lv){const m=st.m;if(lv==='dlfs')lv=m.d==='k'?'k':'c';
+function mult(lv){const m=st.m;
  if(lv==='k')return{v:parseFloat(m.k)||0,k:'k'};if(lv==='c')return{v:parseFloat(m.c)||0,k:'c'};
  if(lv==='u')return{v:parseFloat(m.u)||0,k:'u',unset:!(parseFloat(m.u)>0)};if(lv==='s')return{v:parseFloat(m.s)||0,k:'s',unset:!(parseFloat(m.s)>0)};return{v:0,k:'none'}}
 function skillVal(c){if(c.lv==='none'||(c.stars&&st.m.stars!=='on'))return 0;const x=mult(c.lv),v=c[c.st||attrOf(c)]||0;
@@ -309,7 +315,7 @@ function pickMain(){if(!st.auto)return;st.cards.forEach(c=>c.main=false);
 function calc(nn){const n=nn||st.notes;let total=0,notes=0,skill=0;
  for(const c of st.cards){total+=c.Da+c.Vo+c.Pf;notes+=notesVal(c,n);if(c.main)skill+=skillVal(c)}
  return{total,notes,skill,score:total+notes+skill}}
-function newCard(o){return{id:seq++,name:'',Da:0,Vo:0,Pf:0,st:'',lv:'k',stars:false,main:false,thumb:'',unsure:false,...o}}
+function newCard(o){return{id:seq++,name:'',Da:0,Vo:0,Pf:0,st:'',lv:'k',stars:false,main:false,dr:'none',thumb:'',unsure:false,...o}}
 function renderTop(){const r=calc();$('score').textContent=fmt(r.score);$('pTotal').textContent=fmt(r.total);$('pNotes').textContent=fmt(r.notes);$('pSkill').textContent=fmt(r.skill);
  const s=r.score||1;$('bar').innerHTML=[[r.total,'var(--sky)'],[r.notes,'#fff'],[r.skill,'var(--accent)']].map(([v,c])=>`<i style="width:${v/s*100}%;background:${c}"></i>`).join('');
  const w=[],mains=st.cards.filter(c=>c.main);
@@ -322,13 +328,14 @@ function card(c,i){const sv=skillVal(c),nv=notesVal(c,st.notes),tot=c.Da+c.Vo+c.
  return`<div class="c${c.main?' main':''}" data-id="${c.id}"><div class="h">${c.thumb?`<img src="${c.thumb}" alt="">`:''}<input data-f="name" value="${esc(c.name)}" placeholder="カード${i+1}" aria-label="カード名"><button class="mt" data-a="main" type="button" aria-pressed="${c.main}">${c.main?'MAIN':'SUB'}</button><button class="del" data-a="del" type="button" aria-label="削除">×</button></div>
 <div class="st">${['Da','Vo','Pf'].map(k=>`<label><span style="background:${COL[k]};${k==='Pf'?'color:#3a3000':''}">${k}</span><input data-f="${k}" inputmode="numeric" value="${c[k]?fmt(c[k]):''}" class="${c.unsure&&!c[k]?'low':''}"></label>`).join('')}</div>
 <div class="sk"><label>対象<select data-f="st" class="${c.unsure?'low':''}">${['Da','Vo','Pf'].map(k=>`<option${k===ss?' selected':''}>${k}</option>`).join('')}</select></label><label>ライブスキル<select data-f="lv" class="${c.unsure?'low':''}">${LV.map(([v,t])=>`<option value="${v}"${v===c.lv?' selected':''}>${t}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" data-f="stars"${c.stars?' checked':''}>STARS!</label></div>
+<div class="sk drs"><label>ドロップスキル（ノーツ取得）<select data-f="dr">${DR.map(([v,t])=>`<option value="${v}"${v===(c.dr||'none')?' selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="res"><span>総合値 <b>${fmt(tot)}</b></span><span>ノーツ <b>${fmt(nv)}</b></span><span>スキル <b>${fmt(sv)}</b>${c.main?'':'（SUBでは発動しない）'}</span></div></div>`}
 function render(){pickMain();const order=st.cards.slice().sort((a,b)=>(b.main-a.main)||0);
  $('list').innerHTML=order.length?order.map((c)=>card(c,st.cards.indexOf(c))).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、ステータスとライブスキルを読み取って追加します。<br>手入力でも追加できます。</div>';
  renderTop();renderEV();save()}
 const byId=id=>st.cards.find(c=>c.id===id);
 $('list').addEventListener('change',e=>{const t=e.target,row=t.closest('.c');if(!row)return;const c=byId(+row.dataset.id),f=t.dataset.f;if(!c||!f)return;
- if(f==='name')c.name=t.value.trim();else if(f==='stars')c.stars=t.checked;else if(f==='st'||f==='lv')c[f]=t.value;else c[f]=num(t.value);
+ if(f==='name')c.name=t.value.trim();else if(f==='stars')c.stars=t.checked;else if(f==='st'||f==='lv'||f==='dr')c[f]=t.value;else c[f]=num(t.value);
  if(f!=='name')c.unsure=false;render()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.c'),c=byId(+row.dataset.id);if(!c)return;
  if(b.dataset.a==='del'){st.cards=st.cards.filter(x=>x!==c);render();$('msg').textContent='カードを削除しました'}
@@ -347,7 +354,7 @@ async function load(file){const bmp=await createImageBitmap(file),cv=$('cv');cv.
  const r=analyze(d,bmp.width,bmp.height);const tw=96,th=Math.round(bmp.height*tw/bmp.width),t=document.createElement('canvas');t.width=tw;t.height=th;t.getContext('2d').drawImage(bmp,0,0,tw,th);
  const thumb=t.toDataURL('image/jpeg',.6);if(!r)return newCard({thumb,unsure:true,lv:'none'});
  const v=r.map(s=>num(s.text)),lv=r.live||{},sum=v[0]===v[1]+v[2]+v[3];
- const lvMap={'0':'u','1':'s','2':'k','L':'dlfs'},o={Da:v[1],Vo:v[2],Pf:v[3]};
+ const lvMap={'0':'u','1':'s','2':'k','L':'c'},o={Da:v[1],Vo:v[2],Pf:v[3]};
  return newCard({...o,thumb,st:lv.stat&&lv.stat!=='?'?lv.stat:attrOf(o),lv:lvMap[lv.mag]||'none',stars:lv.icon==='STARS!',unsure:!sum||!!lv.unsure||r.some(s=>s.low)})}
 async function addFiles(fs){fs=[...fs].filter(f=>f.type.startsWith('image/'));let n=0,bad=0;
  for(const f of fs){$('msg').textContent=`読み取り中… ${++n}/${fs.length}`;await new Promise(r=>setTimeout(r,20));
@@ -388,9 +395,11 @@ function renderRev(){const top=$('top');top.classList.toggle('mode-rev',st.mode=
 const ROOMS=[{id:'sph',name:'スフィアステージ',main:'Da',sub:'Pf'},{id:'spe',name:'スペシャルルーム',main:'Vo',sub:'Da'},{id:'mega',name:'メガストリームメインスタジオ',main:'Pf',sub:'Vo'},{id:'kyo',name:'競技場',main:'Da',sub:null}];
 const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12},4:{0:10,1:12,2:13,3:14}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const ks=Object.keys(t).map(Number);const k=Math.max(...ks);return t[k]+(m-k)};
-function dropBase(R,c){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
- const main=R.sub?main2(n,m):10+n+2*m;return{main,sub:R.sub?Math.round(3.5*p+.8*ms):0,n}}
-function drops(R,c){const b=dropBase(R,c);if(!b)return null;const k=(st.fever||1)*(c.prev?2:1);return{main:b.main*k,sub:b.sub*k,n:b.n}}
+function dropBase(R,c,mul){mul=mul||1;const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
+ const main=Math.round((R.sub?main2(n,m):10+n+2*m)*mul);return{main,sub:R.sub?Math.round(3.5*p*mul+.8*ms):0,n,mul}}
+const holders=()=>st.cards.filter(c=>c.main&&c.dr&&c.dr!=='none');
+function roomMul(c){const h=holders();return Math.max(1,...(c.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).map(x=>DM[x.dr]||1))}
+function drops(R,c){const b=dropBase(R,c,roomMul(c));if(!b)return null;const k=(st.fever||1)*(c.prev?2:1);return{main:b.main*k,sub:b.sub*k,n:b.n}}
 const TOTAL=20,FLEN=5,FMAX=100,DEAD=TOTAL-FLEN;
 const gaugeGain=(n,prev)=>n?(9-n)*(prev?2:1):0;
 function gStatus(g,gain,L){const g2=g+gain;if(g2>=FMAX)return{k:'ok',t:'FEVER突入',r:0};const left=DEAD-L;if(left<=0)return{k:'late',t:'期限に間に合わない',r:3};
@@ -401,28 +410,28 @@ function choose(opts,g,L,inFever){if(!opts.length)return null;if(inFever)return 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function simulate(chars,V,runs){const R=rng(12345),tot={Da:0,Vo:0,Pf:0};let fev=0,entry=0,flessons=0;
  for(let k=0;k<runs;k++){let g=0,fl=0,used=false;const nt={Da:0,Vo:0,Pf:0};
-  for(let L=1;L<=TOTAL;L++){const rooms=ROOMS.map(()=>({Da:0,Vo:0,Pf:0}));for(const a of chars)rooms[Math.floor(R()*4)][a]++;
-   const opts=[];ROOMS.forEach((Rm,i)=>{const b=dropBase(Rm,rooms[i]);if(!b)return;opts.push({Rm,b,gain:gaugeGain(b.n,false),v:b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0)})});
+  for(let L=1;L<=TOTAL;L++){const rooms=ROOMS.map(()=>({Da:0,Vo:0,Pf:0,mul:1}));for(const ch of chars){const r=rooms[Math.floor(R()*4)];r[ch.a]++;if(ch.m>r.mul)r.mul=ch.m}
+   const opts=[];ROOMS.forEach((Rm,i)=>{const b=dropBase(Rm,rooms[i],rooms[i].mul);if(!b)return;opts.push({Rm,b,gain:gaugeGain(b.n,false),v:b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0)})});
    const inF=fl>0,o=choose(opts,g,L,inF);if(!o)continue;const mul=inF?(R()<.5?2:3):1;
    nt[o.Rm.main]+=o.b.main*mul;if(o.Rm.sub)nt[o.Rm.sub]+=o.b.sub*mul;
    if(inF){fl--;flessons++}else if(!used){g+=o.gain;if(g>=FMAX){used=true;fl=FLEN;fev++;entry+=L}}}
   for(const c in nt)tot[c]+=nt[c]}
  for(const c in tot)tot[c]/=runs;return{notes:tot,feverRate:fev/runs,entry:fev?entry/fev:0,flessons:flessons/runs}}
-function luckMax(cnt,V){const best={1:0,2:0,3:0,4:0};let bestOpt=null;
- for(const Rm of ROOMS)for(let d=0;d<=cnt.Da;d++)for(let v=0;v<=cnt.Vo;v++)for(let p=0;p<=cnt.Pf;p++){const n=d+v+p;if(n<1||n>4)continue;const b=dropBase(Rm,{Da:d,Vo:v,Pf:p});
+function luckMax(cnt,V,cards){const best={1:0,2:0,3:0,4:0};let bestOpt=null;const mx={Da:1,Vo:1,Pf:1};(cards||[]).forEach(c=>{const a=attrOf(c),m=DM[c.dr]||1;if(m>mx[a])mx[a]=m});
+ for(const Rm of ROOMS)for(let d=0;d<=cnt.Da;d++)for(let v=0;v<=cnt.Vo;v++)for(let p=0;p<=cnt.Pf;p++){const n=d+v+p;if(n<1||n>4)continue;const b=dropBase(Rm,{Da:d,Vo:v,Pf:p},Math.max(d?mx.Da:1,v?mx.Vo:1,p?mx.Pf:1));
   const val=b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0);if(val>best[n])best[n]=val}
  let top=-1,plan=null;const pre=DEAD;for(let c1=0;c1<=pre;c1++)for(let c2=0;c2<=pre-c1;c2++)for(let c3=0;c3<=pre-c1-c2;c3++){const c4=pre-c1-c2-c3;
   if(8*c1+7*c2+6*c3+5*c4<FMAX)continue;const s=c1*best[1]+c2*best[2]+c3*best[3]+c4*best[4];if(s>top){top=s;plan=[c1,c2,c3,c4]}}
  const fv=FLEN*3*Math.max(best[1],best[2],best[3],best[4]);return{nb:top+fv,plan}}
 let evCache={key:'',val:null};
-function evBest(){if(st.cards.length<1)return null;const key=JSON.stringify([st.cards.map(c=>[c.Da,c.Vo,c.Pf,c.st,c.lv,c.stars]),st.m]);if(evCache.key===key)return evCache.val;
+function evBest(){if(st.cards.length<1)return null;const key=JSON.stringify([st.cards.map(c=>[c.Da,c.Vo,c.Pf,c.st,c.lv,c.stars,c.dr]),st.m]);if(evCache.key===key)return evCache.val;
  const S={Da:0,Vo:0,Pf:0};st.cards.forEach(c=>{S.Da+=c.Da;S.Vo+=c.Vo;S.Pf+=c.Pf});const V={Da:S.Da/1000,Vo:S.Vo/1000,Pf:S.Pf/1000};
  const by={Da:[],Vo:[],Pf:[]};st.cards.forEach(c=>by[attrOf(c)].push(c));for(const k in by)by[k].sort((a,b)=>skillVal(b)-skillVal(a)||(b.Da+b.Vo+b.Pf)-(a.Da+a.Vo+a.Pf));
  const N=Math.min(5,st.cards.length),total=S.Da+S.Vo+S.Pf,list=[];
  for(let d=0;d<=N;d++)for(let v=0;v<=N-d;v++){const p=N-d-v;if(by.Da.length<d||by.Vo.length<v||by.Pf.length<p)continue;
   const cards=[...by.Da.slice(0,d),...by.Vo.slice(0,v),...by.Pf.slice(0,p)],skill=cards.reduce((s,c)=>s+skillVal(c),0);
-  const chars=[...Array(d).fill('Da'),...Array(v).fill('Vo'),...Array(p).fill('Pf')],sm=simulate(chars,V,1500);
-  const nb=sm.notes.Da*V.Da+sm.notes.Vo*V.Vo+sm.notes.Pf*V.Pf,lk=luckMax({Da:d,Vo:v,Pf:p},V);list.push({d,v,p,cards,skill,sim:sm,nb,ev:total+skill+nb,lnb:lk.nb,lmax:total+skill+lk.nb,plan:lk.plan})}
+  const chars=cards.map(c=>({a:attrOf(c),m:DM[c.dr]||1})),sm=simulate(chars,V,1500);
+  const nb=sm.notes.Da*V.Da+sm.notes.Vo*V.Vo+sm.notes.Pf*V.Pf,lk=luckMax({Da:d,Vo:v,Pf:p},V,cards);list.push({d,v,p,cards,skill,sim:sm,nb,ev:total+skill+nb,lnb:lk.nb,lmax:total+skill+lk.nb,plan:lk.plan})}
  list.sort((a,b)=>b.ev-a.ev);const skillBest=list.slice().sort((a,b)=>b.skill-a.skill||b.ev-a.ev)[0];
  const luckBest=list.slice().sort((a,b)=>b.lmax-a.lmax)[0];const val={list,best:list[0],skillBest,luckBest};evCache={key,val};return val}
 function renderEV(){const box=$('evbox');const e=st.cards.length>=5?evBest():null;if(!e){box.innerHTML='';return}
@@ -447,8 +456,10 @@ function renderRooms(){if(st.mode!=='room')return;const COLS={Da:'var(--da)',Vo:
  $('rooms').innerHTML=res.map(({R,c,d,g})=>`<div class="rm${g!==null&&g===bestG&&st.cards.length?' best':''}" data-r="${R.id}"><div class="rmh"><b>${R.name}</b><span class="tag" style="background:${COLS[R.main]};${R.main==='Pf'?'color:#2a2100':''}">メイン${R.main}</span>${R.sub?`<span class="tag" style="background:${COLS[R.sub]};opacity:.85;${R.sub==='Pf'?'color:#2a2100':''}">サブ${R.sub}</span>`:'<span class="tag" style="background:rgba(0,0,0,.25)">サブなし</span>'}${g!==null&&g===bestG&&st.cards.length?'<span class="badge">おすすめ</span>':''}</div>
 <div class="ppl">${['Da','Vo','Pf'].map(k=>`<div class="stp" style="border-color:${COLS[k]}"><span class="sl">${k}のキャラ</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><b>${c[k]}</b><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
 <div class="rdrop">${d?`${R.main}ノーツ <b>${d.main}</b>${R.sub?`＋${R.sub}ノーツ <b>${d.sub}</b>`:''}（${d.n}人）<br>${inF?'':`ゲージ ＋${gaugeGain(d.n,c.prev)}<span class="gs ${gStatus(st.gauge,gaugeGain(d.n,c.prev),st.lesson).k==='t2'?'t2':gStatus(st.gauge,gaugeGain(d.n,c.prev),st.lesson).k}">${gStatus(st.gauge,gaugeGain(d.n,c.prev),st.lesson).t}</span><br>`}${st.cards.length?`<span class="g">＋${fmt(g)}</span> 点`:'カードを追加すると増えるスコアが出ます'}`:'キャラの属性を入れてください'}</div>
-<label class="prev"><input type="checkbox" data-prev${c.prev?' checked':''}>予習あり（ノーツもゲージも×2）</label></div>`).join('')}
-$('rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const c=st.rooms[b.closest('.rm').dataset.r],k=b.dataset.k,n=c.Da+c.Vo+c.Pf,d=+b.dataset.d;
+${dhHtml(c)}<label class="prev"><input type="checkbox" data-prev${c.prev?' checked':''}>予習あり（ノーツもゲージも×2）</label></div>`).join('')}
+function dhHtml(c){const h=holders();if(!h.length)return'';const ds=c.dh||[];return`<div class="dh"><span>この部屋にいるドロップスキル持ち：</span>${h.map(x=>`<button type="button" data-h="${x.id}" aria-pressed="${ds.includes(x.id)}">${esc(x.name||'カード'+(st.cards.indexOf(x)+1))} ×${DM[x.dr]}</button>`).join('')}</div>`}
+$('rooms').addEventListener('click',e=>{const hb=e.target.closest('button[data-h]');if(hb){const id=+hb.dataset.h,c=st.rooms[hb.closest('.rm').dataset.r],on=(c.dh||[]).includes(id);for(const k in st.rooms)st.rooms[k].dh=(st.rooms[k].dh||[]).filter(x=>x!==id);if(!on)c.dh.push(id);renderRooms();save();return}
+ const b=e.target.closest('button[data-d]');if(!b)return;const c=st.rooms[b.closest('.rm').dataset.r],k=b.dataset.k,n=c.Da+c.Vo+c.Pf,d=+b.dataset.d;
  if(d>0&&n>=4)return;if(d>0){const tot=ROOMS.reduce((s,R)=>s+st.rooms[R.id].Da+st.rooms[R.id].Vo+st.rooms[R.id].Pf,0);if(tot>=5)return}c[k]=Math.max(0,c[k]+d);renderRooms();save()});
 $('rooms').addEventListener('change',e=>{if(!e.target.hasAttribute('data-prev'))return;st.rooms[e.target.closest('.rm').dataset.r].prev=e.target.checked;renderRooms();save()});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;st.fever=st.fever===v?1:v;renderRooms();save()});

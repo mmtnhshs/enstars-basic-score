@@ -57,6 +57,10 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .stp button{min-height:40px;width:36px;flex:none;padding:0;border:0;background:transparent;color:#fff;font-size:20px}
 .rdrop{font-size:14px;color:#cfe2ff}
 .rdrop .g{font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.sk.drs{grid-template-columns:minmax(0,1fr);margin-top:8px}
+.dh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#cfe2ff;margin:8px 0 2px}
+.dh button{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.dh button[aria-pressed=true]{background:var(--accent);color:#2a2100;border-color:var(--accent);font-weight:700}
 .prev{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfe2ff}
 .prev input{width:20px;min-height:20px;height:20px}
 .prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -172,8 +176,9 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <ul class="how">
 <li><b>総合力</b>：5枚のDa・Vo・Pfの合計＋属性ボーナス＋メンバーボーナス。ON STAGE枠の属性とカードの属性（一番高いステータス）が同じなら「その属性の値×0.5」（切り上げ）、ボーナスメンバーなら「そのカードの総合値×0.2」（切り上げ）が加わります。SUPPORT枠には属性ボーナスがありません。</li>
 <li><b>ノーツボーナス</b>：5枚それぞれ「属性の値×集めたその色のノーツ数×0.001」を切り上げて合計します（SUPPORTも含む）。</li>
-<li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
+<li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
 <li><b>部屋のドロップ</b>：部屋の人数とメイン属性の一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.8×サブ一致人数」を四捨五入した目安です。部屋に出るキャラの属性は、編成5枚の属性と同じです。</li>
+<li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードが部屋にいると、その部屋のノーツが少しアップ×1.2、アップ×1.5、かなりアップ×1.8（四捨五入）。サブは上の式の「3.5×(1＋0.1×(人数−1))」に倍率をかけます。部屋えらびでは、そのカードがいる部屋のボタンを押してください。1つの部屋に2人以上いるときは大きいほうの倍率で計算します（重なり方は未確認）。</li>
 <li><b>特別レッスン</b>（10回目）：成功すると11回目から、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツを1.1倍（切り上げ）とゲージ＋1。</li>
 <li><b>FEVER</b>：1レッスンで「9−人数」（無人は0、予習した部屋は×2）。100で突入して5レッスン続き、ノーツが×2か×3になります。最後のレッスンで100を超えると、次の周はFEVERから始まります。</li>
 <li><b>レッスン室</b>：ミニトークが必ず起き、選んだ答えでFEVER＋10やランダムな色のノーツ10個がもらえます。レッスン室ではノーツは手に入らず、答えでノーツを選んだときだけ10個もらえます。このノーツには予習やFEVERの倍率はかかりません。レッスン室を選んだときのゲージは0として計算しています（未確認）。</li>
@@ -302,14 +307,15 @@ const $=id=>document.getElementById(id),KEY='fes-calc-v1',MAXC=5;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>Number(Math.round(n||0)).toLocaleString('ja-JP');
 const num=v=>{const s=String(v??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'');return s?parseInt(s,10):0};
-const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','かなりアップ'],['c','超アップ'],['dlfs','D.L.F.S時超・ライブ時かなり']];
-const TEN={s:1,u:2,k:3,c:5,dlfs:5,none:0};
+const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','かなりアップ'],['c','超アップ']];
+const DR=[['none','なし'],['s','少しアップ ×1.2'],['u','アップ ×1.5'],['k','かなりアップ ×1.8']],DM={none:1,s:1.2,u:1.5,k:1.8};
+const TEN={s:1,u:2,k:3,c:5,none:0};
 const COL={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'},CS=['Da','Vo','Pf'];
 const PRESETS={solo:{name:'ソロと同じ部屋',rooms:[['スフィアステージ','Da','Pf'],['スペシャルルーム','Vo','Da'],['メガストリームメインスタジオ','Pf','Vo'],['競技場','Da','']]},
  mellow:{name:'土曜放送：MELLOW DEAR US（上級）',rooms:[['競技場','Da','Vo'],['スフィアステージ','Vo','Pf'],['メガストリームメインスタジオ','Vo',''],['パサージュエリア','Pf','Vo']]}};
-const mkRooms=p=>PRESETS[p].rooms.map(([name,main,sub],i)=>({id:'r'+i,name,main,sub,Da:0,Vo:0,Pf:0,prev:false}));
+const mkRooms=p=>PRESETS[p].rooms.map(([name,main,sub],i)=>({id:'r'+i,name,main,sub,Da:0,Vo:0,Pf:0,prev:false,dh:[]}));
 let st={cards:[],notes:{Da:100,Vo:100,Pf:100},skMode:'ev',skRate:60,mode:'fwd',target:0,how:'min',lesson:1,gauge:0,fever:1,sp:'none',rooms:mkRooms('solo'),talk:'fever'},seq=1;
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,notes:{...st.notes,...(o.notes||{})}};seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,notes:{...st.notes,...(o.notes||{})}};st.cards.forEach(c=>{if(c.lv==='dlfs')c.lv='c'});st.rooms.forEach(r=>{if(!r.dh)r.dh=[]});seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const attrOf=c=>c.Da>=c.Vo&&c.Da>=c.Pf?'Da':c.Vo>=c.Pf?'Vo':'Pf';
 const tot=c=>c.Da+c.Vo+c.Pf;
@@ -320,7 +326,7 @@ function memBonus(c){return c.mem?Math.ceil(tot(c)/5):0}
 function power(){return st.cards.reduce((s,c)=>s+tot(c)+slotBonus(c)+memBonus(c),0)}
 function skillSum(mode){const all=st.cards.reduce((s,c)=>s+skillVal(c),0);mode=mode||st.skMode;return mode==='all'?all:mode==='none'?0:all*(st.skRate||0)/100}
 function calc(nn){const n=nn||st.notes,total=power(),notes=st.cards.reduce((s,c)=>s+notesVal(c,n),0),skill=skillSum();return{total,notes,skill,score:total+notes+skill}}
-function newCard(o){return{id:seq++,name:'',Da:0,Vo:0,Pf:0,st:'',lv:'k',slot:'',mem:false,thumb:'',unsure:false,...o}}
+function newCard(o){return{id:seq++,name:'',Da:0,Vo:0,Pf:0,st:'',lv:'k',slot:'',mem:false,dr:'none',thumb:'',unsure:false,...o}}
 function renderTop(){const r=calc();$('score').textContent=fmt(r.score);$('pTotal').textContent=fmt(r.total);$('pNotes').textContent=fmt(r.notes);$('pSkill').textContent=fmt(r.skill);
  const s=r.score||1;$('bar').innerHTML=[[r.total,'var(--sky)'],[r.notes,'#fff'],[r.skill,'var(--accent)']].map(([v,c])=>`<i style="width:${v/s*100}%;background:${c}"></i>`).join('');
  const lo=r.total+r.notes,hi=lo+skillSum('all');$('range').textContent=st.cards.length?`スキルの幅：1人も発動しない ${fmt(lo)} 〜 5人とも発動 ${fmt(hi)}`:'';
@@ -332,11 +338,12 @@ function card(c,i){const ss=c.st||attrOf(c),sb=slotBonus(c),mb=memBonus(c);
  return`<div class="c" data-id="${c.id}"><div class="h">${c.thumb?`<img src="${c.thumb}" alt="">`:''}<input data-f="name" value="${esc(c.name)}" placeholder="カード${i+1}" aria-label="カード名"><button class="del" data-a="del" type="button" aria-label="削除">×</button></div>
 <div class="st">${CS.map(k=>`<label><span style="background:${COL[k]};${k==='Pf'?'color:#3a3000':''}">${k}</span><input data-f="${k}" inputmode="numeric" value="${c[k]?fmt(c[k]):''}" class="${c.unsure&&!c[k]?'low':''}"></label>`).join('')}</div>
 <div class="sk"><label>枠<select data-f="slot" class="${c.slot?'':'low'}"><option value=""${!c.slot?' selected':''}>未設定</option>${CS.map(k=>`<option value="${k}"${c.slot===k?' selected':''}>${k}枠</option>`).join('')}<option value="SUP"${c.slot==='SUP'?' selected':''}>SUPPORT</option></select></label><label>ライブスキル<span style="display:flex;gap:4px"><select data-f="st" style="max-width:5em" class="${c.unsure?'low':''}">${CS.map(k=>`<option${k===ss?' selected':''}>${k}</option>`).join('')}</select><select data-f="lv" class="${c.unsure?'low':''}">${LV.map(([v,t])=>`<option value="${v}"${v===c.lv?' selected':''}>${t}</option>`).join('')}</select></span></label><label class="chk"><input type="checkbox" data-f="mem"${c.mem?' checked':''}>ボーナスメンバー</label></div>
+<div class="sk drs"><label>ドロップスキル（ノーツ取得）<select data-f="dr">${DR.map(([v,t])=>`<option value="${v}"${v===(c.dr||'none')?' selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="res"><span>総合値 <b>${fmt(tot(c))}</b></span>${sb?`<span>属性ボーナス <b>＋${fmt(sb)}</b></span>`:''}${mb?`<span>メンバー <b>＋${fmt(mb)}</b></span>`:''}<span>ノーツ <b>${fmt(notesVal(c,st.notes))}</b></span><span>スキル <b>${fmt(skillVal(c))}</b></span></div></div>`}
 function render(){$('list').innerHTML=st.cards.length?st.cards.map(card).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、ステータスとライブスキルを読み取って追加します（5枚まで）。<br>手入力でも追加できます。枠の属性は編成画面に合わせて選んでください。</div>';renderTop();save()}
 const byId=id=>st.cards.find(c=>c.id===id);
 $('list').addEventListener('change',e=>{const t=e.target,row=t.closest('.c');if(!row)return;const c=byId(+row.dataset.id),f=t.dataset.f;if(!c||!f)return;
- if(f==='name')c.name=t.value.trim();else if(f==='mem')c.mem=t.checked;else if(f==='st'||f==='lv'||f==='slot')c[f]=t.value;else c[f]=num(t.value);if(f!=='name')c.unsure=false;render()});
+ if(f==='name')c.name=t.value.trim();else if(f==='mem')c.mem=t.checked;else if(f==='st'||f==='lv'||f==='slot'||f==='dr')c[f]=t.value;else c[f]=num(t.value);if(f!=='name')c.unsure=false;render()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a=del]');if(!b)return;const c=byId(+b.closest('.c').dataset.id);st.cards=st.cards.filter(x=>x!==c);render();$('msg').textContent='カードを削除しました'});
 $('add').addEventListener('click',()=>{if(st.cards.length>=MAXC){$('msg').textContent='編成は5枚までです';return}st.cards.push(newCard({}));render()});
 for(const k of CS){const el=$('n'+k);el.value=st.notes[k];el.addEventListener('input',()=>{st.notes[k]=num(el.value);renderTop();renderCardsLight();save()})}
@@ -353,7 +360,7 @@ async function load(file){const bmp=await createImageBitmap(file),cv=$('cv');cv.
  const r=analyze(d,bmp.width,bmp.height);const tw=96,th=Math.round(bmp.height*tw/bmp.width),t=document.createElement('canvas');t.width=tw;t.height=th;t.getContext('2d').drawImage(bmp,0,0,tw,th);
  const thumb=t.toDataURL('image/jpeg',.6);if(!r)return newCard({thumb,unsure:true,lv:'none'});
  const v=r.map(s=>num(s.text)),lv=r.live||{},sum=v[0]===v[1]+v[2]+v[3];
- const lvMap={'0':'u','1':'s','2':'k','L':'dlfs'},o={Da:v[1],Vo:v[2],Pf:v[3]};
+ const lvMap={'0':'u','1':'s','2':'k','L':'c'},o={Da:v[1],Vo:v[2],Pf:v[3]};
  return newCard({...o,thumb,st:lv.stat&&lv.stat!=='?'?lv.stat:attrOf(o),lv:lvMap[lv.mag]||'none',unsure:!sum||!!lv.unsure||r.some(s=>s.low)})}
 async function addFiles(fs){fs=[...fs].filter(f=>f.type.startsWith('image/'));let n=0,bad=0,skip=0;
  for(const f of fs){if(st.cards.length>=MAXC){skip++;continue}$('msg').textContent=`読み取り中… ${++n}/${fs.length}`;await new Promise(r=>setTimeout(r,20));
@@ -393,8 +400,10 @@ $('how2').addEventListener('click',e=>{const b=e.target.closest('button[data-m]'
 const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12},4:{0:10,1:12,2:13,3:14}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const k=Math.max(...Object.keys(t).map(Number));return t[k]+(m-k)};
 const TOTAL=20,FMAX=100,SPL=10;
-function drops(R,c,L){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
- let main=R.sub?main2(n,m):10+n+2*m,sub=R.sub?Math.round(3.5*p+.8*ms):0,g=9-n;
+const holders=()=>st.cards.filter(c=>c.dr&&c.dr!=='none');
+function roomMul(R){const h=holders();return Math.max(1,...(R.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).map(x=>DM[x.dr]||1))}
+function drops(R,c,L){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0,mul=roomMul(R);
+ let main=Math.round((R.sub?main2(n,m):10+n+2*m)*mul),sub=R.sub?Math.round(3.5*p*mul+.8*ms):0,g=9-n;
  if(L>SPL){if(st.sp==='s')main+=1;else if(st.sp==='m'){main+=1;if(R.sub)sub+=1;g+=1}else if(st.sp==='k'){main=Math.ceil(main*11/10);sub=Math.ceil(sub*11/10);g+=1}}
  const k=(st.fever||1)*(c.prev?2:1);return{main:main*k,sub:sub*k,n,gain:(st.fever>1?0:g*(c.prev?2:1))}}
 function noteValue(d,R){const nn={...st.notes};nn[R.main]+=d.main;if(R.sub)nn[R.sub]+=d.sub;return calc(nn).score-calc().score}
@@ -418,11 +427,13 @@ function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever
 <div class="cfg"><input data-c="name" value="${esc(R.name)}" aria-label="部屋の名前"><select data-c="main" aria-label="メインの色">${CS.map(k=>`<option value="${k}"${R.main===k?' selected':''}>メイン${k}</option>`).join('')}</select><select data-c="sub" aria-label="サブの色"><option value=""${!R.sub?' selected':''}>サブなし</option>${CS.filter(k=>k!==R.main).map(k=>`<option value="${k}"${R.sub===k?' selected':''}>サブ${k}</option>`).join('')}</select></div>
 <div class="ppl">${CS.map(k=>`<div class="stp" style="border-color:${COL[k]}"><span class="sl">${k}のキャラ</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><b>${R[k]}</b><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
 <div class="rdrop">${d?`${R.main}ノーツ <b>${d.main}</b>${R.sub?`＋${R.sub}ノーツ <b>${d.sub}</b>`:''}（${d.n}人）${inF?'':`・ゲージ ＋${d.gain}${g2(d.gain)>=FMAX?' <span class="gs ok">FEVER突入</span>':''}`}<br>${st.cards.length?`<span class="g">＋${fmt(v)}</span> 点`:''}`:'キャラの属性を入れてください（無人の部屋を選ぶと予習になり、次にここへ入るとノーツもゲージも×2）'}</div>
-<label class="prev"><input type="checkbox" data-prev${R.prev?' checked':''}>予習あり（ノーツもゲージも×2）</label></div>`).join('')+
+${dhHtml(R)}<label class="prev"><input type="checkbox" data-prev${R.prev?' checked':''}>予習あり（ノーツもゲージも×2）</label></div>`).join('')+
  `<div class="rm lr${top===lr?' best':''}"><div class="rmh"><b>レッスン室</b><span class="tag" style="background:rgba(0,0,0,.25)">ミニトーク確定</span>${top===lr?'<span class="badge">おすすめ</span>':''}</div>
 <div class="opts" id="talk"><button type="button" data-t="fever" aria-pressed="${st.talk==='fever'}">FEVER＋10の答え</button><button type="button" data-t="notes" aria-pressed="${st.talk==='notes'}">ノーツ10個の答え</button></div>
 <div class="rdrop">${st.talk==='fever'?(inF?'FEVER中はゲージが増えないので、効果はありません':`ゲージ ＋10${g2(10)>=FMAX?' <span class="gs ok">FEVER突入</span>':''}`):`ランダムな色のノーツ10個（3色の平均で <span class="g">＋${fmt(lr.v)}</span> 点）`}</div></div>`}
-$('rooms').addEventListener('click',e=>{const t=e.target.closest('button[data-t]');if(t){st.talk=t.dataset.t;renderRooms();save();return}
+function dhHtml(R){const h=holders();if(!h.length)return'';const ds=R.dh||[];return`<div class="dh"><span>この部屋にいるドロップスキル持ち：</span>${h.map(x=>`<button type="button" data-h="${x.id}" aria-pressed="${ds.includes(x.id)}">${esc(x.name||'カード'+(st.cards.indexOf(x)+1))} ×${DM[x.dr]}</button>`).join('')}</div>`}
+$('rooms').addEventListener('click',e=>{const hb=e.target.closest('button[data-h]');if(hb){const id=+hb.dataset.h,R=st.rooms.find(r=>r.id===hb.closest('.rm').dataset.r),on=(R.dh||[]).includes(id);st.rooms.forEach(r=>r.dh=(r.dh||[]).filter(x=>x!==id));if(!on)R.dh.push(id);renderRooms();save();return}
+ const t=e.target.closest('button[data-t]');if(t){st.talk=t.dataset.t;renderRooms();save();return}
  const b=e.target.closest('button[data-d]');if(!b)return;const R=st.rooms.find(r=>r.id===b.closest('.rm').dataset.r),k=b.dataset.k,d=+b.dataset.d,n=R.Da+R.Vo+R.Pf;
  if(d>0&&n>=4)return;if(d>0&&st.rooms.reduce((s,r)=>s+r.Da+r.Vo+r.Pf,0)>=5)return;R[k]=Math.max(0,R[k]+d);renderRooms();save()});
 $('rooms').addEventListener('change',e=>{const el=e.target,rm=el.closest('.rm');if(!rm)return;const R=st.rooms.find(r=>r.id===rm.dataset.r);if(!R)return;
