@@ -188,7 +188,7 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 <li><b>総合値</b>：編成した全カード（MAIN＋SUB）のDa・Vo・Pfの合計。ソロではメンバーボーナス・ポジションボーナスはつきません。</li>
 <li><b>ノーツボーナス</b>：カードごとに「属性の値 × 集めたその色のノーツ数 × 0.001」を切り上げて合計。SUBのカードも含みます。</li>
 <li><b>ライブスキル</b>：MAINの5枚だけが確定で発動。「スキル対象の値 × 倍率」を切り捨て。少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。STARS!のカードのスキルは発動しません。</li>
-<li><b>ドロップスキル</b>：ノーツ取得スキルを持つMAINのカードが部屋にいると、その部屋のノーツが少しアップ×1.2、アップ×1.5、かなりアップ×1.8（四捨五入）。サブノーツは「3.5×(1＋0.1×(人数−1))×倍率＋0.8×サブ一致人数」。部屋えらびでは、そのカードがいる部屋のボタンを押してください。1つの部屋に2人以上いるときは大きいほうの倍率で計算します（重なり方は未確認）。</li>
+<li><b>ドロップスキル</b>：ノーツ取得スキルを持つMAINのカードが部屋にいると、そのカードの属性のノーツにだけ、少しアップ×1.2、アップ×1.5、かなりアップ×1.8の倍率がかかります（メインは四捨五入、サブは「3.5×(1＋0.1×(人数−1))」の部分にかけます）。部屋えらびでは、そのカードがいる部屋のボタンを押してください。実測できているのはアップ×1.5だけで、メインへのかかり方・端数・同じ部屋に2人いるときの重なり方は未確認です（今は大きいほうの倍率で計算）。</li>
 <li><b>MAINとキャラの属性</b>：部屋に出るキャラ5人の属性は、MAINの5枚の属性（一番高いステータス）と同じになります。「平均スコアが最大」は、キャラがランダムに部屋に入る20レッスンを何千回も試した平均（期待値）が一番高いMAIN、「運が最高のとき」は、毎回一番良い組み合わせでキャラが来てFEVERも全部×3だった場合の上限が一番高いMAINを選びます。</li><li><b>FEVER</b>：1レッスンで「9−人数」たまり（予習した部屋は×2、無人の部屋は0）、100で突入して5レッスン続きます。画面の「あと20」〜「あと1」の20レッスンのうち、最後の5回（あと5〜あと1）を全部FEVERにするには、「あと6」のレッスンの終わりまでに100にする必要があります。</li><li>編成は最大20枚（MAIN5枚＋SUB最大15枚、SUB枠はファン数に応じて開放）。</li>
 </ul>
 <p class="src">参考：<a href="https://ensemble-stars-basic.zendesk.com/hc/ja/articles/45861113544345">ソロプロデュースについて（公式ヘルプ）</a> ／ <a href="https://pci.hatenablog.com/entry/2025/04/10/220752">スコア計算の解説記事</a> ／ BASICスコア計算シート。スコアは予想値で、実際の結果と少しずれることがあります。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
@@ -394,12 +394,12 @@ function renderRev(){const top=$('top');top.classList.toggle('mode-rev',st.mode=
  const nn=r.notes,cols={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'};
  box.innerHTML=['Da','Vo','Pf'].map(k=>`<div style="border-color:${cols[k]}">${k}ノーツ<b>${fmt(nn[k])}</b></div>`).join('')+`<div style="border-color:var(--accent);grid-column:1/-1">このときの予想スコア<b>${fmt(r.score)}</b>${now>=st.target?'（いまの入力ですでに達成）':''}</div>`}
 const ROOMS=[{id:'sph',name:'スフィアステージ',main:'Da',sub:'Pf'},{id:'spe',name:'スペシャルルーム',main:'Vo',sub:'Da'},{id:'mega',name:'メガストリームメインスタジオ',main:'Pf',sub:'Vo'},{id:'kyo',name:'競技場',main:'Da',sub:null}];
-const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12},4:{0:10,1:12,2:13,3:14}};
+const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12,3:14},4:{0:10,1:12,2:13,3:14,4:16}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const ks=Object.keys(t).map(Number);const k=Math.max(...ks);return t[k]+(m-k)};
-function dropBase(R,c,mul){mul=mul||1;const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
- const main=Math.round((R.sub?main2(n,m):10+n+2*m)*mul);return{main,sub:R.sub?Math.round(3.5*p*mul+.8*ms):0,n,mul}}
+function dropBase(R,c,mul){mul=mul||{};const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0,mm=mul[R.main]||1,s=R.sub?mul[R.sub]||1:1;
+ const main=Math.round((R.sub?main2(n,m):10+n+2*m)*mm);return{main,sub:R.sub?Math.round(3.5*p*s+.7*ms):0,n}}
 const holders=()=>st.cards.filter(c=>c.main&&c.dr&&c.dr!=='none');
-function roomMul(c){const h=holders();return Math.max(1,...(c.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).map(x=>DM[x.dr]||1))}
+function roomMul(c){const h=holders(),m={Da:1,Vo:1,Pf:1};(c.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{const a=attrOf(x),v=DM[x.dr]||1;if(v>m[a])m[a]=v});return m}
 function drops(R,c){const b=dropBase(R,c,roomMul(c));if(!b)return null;const k=(st.fever||1)*(c.prev?2:1);return{main:b.main*k,sub:b.sub*k,n:b.n}}
 const TOTAL=20,FLEN=5,FMAX=100,DEAD=TOTAL-FLEN;
 const gaugeGain=(n,prev)=>n?(9-n)*(prev?2:1):0;
@@ -411,7 +411,7 @@ function choose(opts,g,L,inFever){if(!opts.length)return null;if(inFever)return 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function simulate(chars,V,runs){const R=rng(12345),tot={Da:0,Vo:0,Pf:0};let fev=0,entry=0,flessons=0;
  for(let k=0;k<runs;k++){let g=0,fl=0,used=false;const nt={Da:0,Vo:0,Pf:0};
-  for(let L=1;L<=TOTAL;L++){const rooms=ROOMS.map(()=>({Da:0,Vo:0,Pf:0,mul:1}));for(const ch of chars){const r=rooms[Math.floor(R()*4)];r[ch.a]++;if(ch.m>r.mul)r.mul=ch.m}
+  for(let L=1;L<=TOTAL;L++){const rooms=ROOMS.map(()=>({Da:0,Vo:0,Pf:0,mul:{Da:1,Vo:1,Pf:1}}));for(const ch of chars){const r=rooms[Math.floor(R()*4)];r[ch.a]++;if(ch.m>r.mul[ch.a])r.mul[ch.a]=ch.m}
    const opts=[];ROOMS.forEach((Rm,i)=>{const b=dropBase(Rm,rooms[i],rooms[i].mul);if(!b)return;opts.push({Rm,b,gain:gaugeGain(b.n,false),v:b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0)})});
    const inF=fl>0,o=choose(opts,g,L,inF);if(!o)continue;const mul=inF?(R()<.5?2:3):1;
    nt[o.Rm.main]+=o.b.main*mul;if(o.Rm.sub)nt[o.Rm.sub]+=o.b.sub*mul;
@@ -419,7 +419,7 @@ function simulate(chars,V,runs){const R=rng(12345),tot={Da:0,Vo:0,Pf:0};let fev=
   for(const c in nt)tot[c]+=nt[c]}
  for(const c in tot)tot[c]/=runs;return{notes:tot,feverRate:fev/runs,entry:fev?entry/fev:0,flessons:flessons/runs}}
 function luckMax(cnt,V,cards){const best={1:0,2:0,3:0,4:0};let bestOpt=null;const mx={Da:1,Vo:1,Pf:1};(cards||[]).forEach(c=>{const a=attrOf(c),m=DM[c.dr]||1;if(m>mx[a])mx[a]=m});
- for(const Rm of ROOMS)for(let d=0;d<=cnt.Da;d++)for(let v=0;v<=cnt.Vo;v++)for(let p=0;p<=cnt.Pf;p++){const n=d+v+p;if(n<1||n>4)continue;const b=dropBase(Rm,{Da:d,Vo:v,Pf:p},Math.max(d?mx.Da:1,v?mx.Vo:1,p?mx.Pf:1));
+ for(const Rm of ROOMS)for(let d=0;d<=cnt.Da;d++)for(let v=0;v<=cnt.Vo;v++)for(let p=0;p<=cnt.Pf;p++){const n=d+v+p;if(n<1||n>4)continue;const b=dropBase(Rm,{Da:d,Vo:v,Pf:p},{Da:d?mx.Da:1,Vo:v?mx.Vo:1,Pf:p?mx.Pf:1});
   const val=b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0);if(val>best[n])best[n]=val}
  let top=-1,plan=null;const pre=DEAD;for(let c1=0;c1<=pre;c1++)for(let c2=0;c2<=pre-c1;c2++)for(let c3=0;c3<=pre-c1-c2;c3++){const c4=pre-c1-c2-c3;
   if(8*c1+7*c2+6*c3+5*c4<FMAX)continue;const s=c1*best[1]+c2*best[2]+c3*best[3]+c4*best[4];if(s>top){top=s;plan=[c1,c2,c3,c4]}}
