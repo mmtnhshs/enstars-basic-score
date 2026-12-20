@@ -87,7 +87,6 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <style>.msw{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.msw a,.msw span{font-size:13px;font-weight:800;padding:5px 12px;border-radius:16px;text-decoration:none;border:2px solid rgba(255,255,255,.55);color:#fff}.msw span{background:#fff;color:#0f3056;border-color:#fff}.msw a:hover{background:rgba(255,255,255,.15)}footer.cr{text-align:center;color:var(--sub);font-size:13px;margin:28px 0 8px}footer.cr a{color:inherit;font-weight:800}.prog{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .pg .mods{display:flex;gap:6px;margin:2px 6px 4px;justify-content:center}.pg .mods button{flex:1;min-height:40px;max-width:90px;font-size:15px;width:auto}
 .rooms{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-@media(max-width:760px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .rm{align-content:start}.rm.wide{grid-column:1/-1}
 .tags{display:flex;gap:4px;flex-wrap:wrap}.tag.pv{background:var(--accent);color:#2a2100}
 .stp .sc{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -102,6 +101,18 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .undo button{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .undo button:disabled{opacity:.4;cursor:default}
 .undo span{font-size:12px;color:#cfe2ff}
+.rooms{gap:6px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.rooms .rm[data-r]{padding:6px 5px;gap:6px;border-width:3px;border-style:solid;position:relative}
+.rooms .rm[data-r] .rmh b{font-size:12px;line-height:1.25}
+.rooms .rm[data-r] .badge{position:absolute;top:-10px;right:4px;margin:0;font-size:11px;padding:1px 6px}
+.rooms .rm[data-r] .tag{font-size:11px;padding:1px 5px}
+.rooms .rm[data-r] .ppl{grid-template-columns:1fr!important;gap:5px}
+.rooms .rm[data-r] .stp .sl{font-size:11px}
+.rooms .rm[data-r] .rdrop{font-size:12px}.rooms .rm[data-r] .dn{display:grid;gap:0}.rooms .rm[data-r] .dn b{font-size:15px}
+.rooms .rm[data-r] .g{font-size:17px}
+.rooms .rm[data-r] .gs{margin-left:0;font-size:11px}
+.rooms .rm[data-r] .go{min-height:40px;font-size:13px;padding:0 2px}
+.rooms .rm[data-r] .dh{gap:4px}.rooms .rm[data-r] .dh button{font-size:11px;padding:2px 6px;min-height:28px}
 </style><nav class="msw" aria-label="モード"><span aria-current="page">ソロプロデュース</span><a href="../fes/">通常・イベントコース</a></nav><h1>ソロプロデュース スコア計算</h1>
 <div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="true" type="button">スコアを計算</button><button role="tab" id="tR" aria-selected="false" type="button">ノーツ数を逆算</button><button role="tab" id="tP" aria-selected="false" type="button">部屋えらび</button></div>
 <div class="fwd">
@@ -475,11 +486,11 @@ function renderRooms(){if(st.mode!=='room')return;const COLS={Da:'var(--da)',Vo:
  const left=DEAD-L+1,need=Math.max(0,FMAX-st.gauge);
  $('fplan').textContent=inF?`FEVER中（あと${st.fl}回）`:left>0?`FEVERまでゲージあと${need}（あと6のレッスンまでに・1回${(need/left).toFixed(1)}）`:'FEVERの期限を過ぎています';
  const tg=(k,o)=>`style="background:${COLS[k]};${o?'opacity:.85;':''}${k==='Pf'?'color:#2a2100':''}"`;
- $('rooms').innerHTML=res.map(({R,c,d,g,gain})=>{const best=g!==null&&g===bestG&&st.cards.length,s=d&&!inF?gStatus(st.gauge,gain,L):null;return`<div class="rm${best?' best':''}" data-r="${R.id}"><div class="rmh"><b>${R.name}</b>${best?'<span class="badge">おすすめ</span>':''}</div>
+ $('rooms').innerHTML=res.map(({R,c,d,g,gain})=>{const best=g!==null&&g===bestG&&st.cards.length,s=d&&!inF?gStatus(st.gauge,gain,L):null;return`<div class="rm${best?' best':''}" data-r="${R.id}" style="border-color:${COLS[R.main]}">${best?'<span class="badge">おすすめ</span>':''}<div class="rmh"><b>${R.name}</b></div>
 <div class="tags"><span class="tag" ${tg(R.main)}>メイン${R.main}</span>${R.sub?`<span class="tag" ${tg(R.sub,1)}>サブ${R.sub}</span>`:'<span class="tag" style="background:rgba(0,0,0,.25)">サブなし</span>'}${c.prev?'<span class="tag pv">予習×2</span>':''}</div>
 <div class="ppl">${['Da','Vo','Pf'].map(k=>`<div class="stp" style="border-color:${COLS[k]}"><span class="sl">${k}</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><span class="cnt"><b>${c[k]}</b><small>人</small></span><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
 <div class="rdrop">${d?`<div class="dn"><span>${R.main} <b>${d.main}</b></span>${R.sub?`<span>${R.sub} <b>${d.sub}</b></span>`:''}${inF?'':`<span>ゲージ <b>＋${gain}</b></span>`}</div>${s?`<span class="gs ${s.k}">${s.t}</span>`:''}${st.cards.length?`<div class="g">＋${fmt(g)}</div>`:''}`:''}</div>
-${dhHtml(c)}<button type="button" class="go" data-go>${d?'この部屋でレッスン':'無人で入る'}</button></div>`}).join('')}
+${dhHtml(c)}<button type="button" class="go" data-go>${d?'レッスン':'無人で入る'}</button></div>`}).join('')}
 function dhHtml(c){const h=holders();if(!h.length)return'';const ds=c.dh||[];return`<div class="dh">${h.map(x=>`<button type="button" data-h="${x.id}" aria-pressed="${ds.includes(x.id)}">${esc(x.name||'カード'+(st.cards.indexOf(x)+1))} ${attrOf(x)}＋${DB[x.dr]}%</button>`).join('')}</div>`}
 function syncNotes(){['Da','Vo','Pf'].forEach(k=>{$('n'+k).value=st.notes[k]})}
 function snap(label){(st.hist=st.hist||[]).push({label,s:JSON.stringify({notes:st.notes,lesson:st.lesson,gauge:st.gauge,fever:st.fever,fl:st.fl,rooms:st.rooms})});if(st.hist.length>40)st.hist.shift()}
