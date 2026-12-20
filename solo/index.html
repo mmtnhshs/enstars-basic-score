@@ -113,6 +113,7 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .rooms .rm[data-r] .gs{margin-left:0;font-size:11px}
 .rooms .rm[data-r] .go{min-height:40px;font-size:13px;padding:0 2px}
 .rooms .rm[data-r] .dh{gap:4px}.rooms .rm[data-r] .dh button{font-size:11px;padding:2px 6px;min-height:28px}
+.rooms .rm[data-r] .rmh{flex-wrap:nowrap;min-width:0}.rooms .rm[data-r] .rmh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block}
 </style><nav class="msw" aria-label="モード"><span aria-current="page">ソロプロデュース</span><a href="../fes/">通常・イベントコース</a></nav><h1>ソロプロデュース スコア計算</h1>
 <div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="true" type="button">スコアを計算</button><button role="tab" id="tR" aria-selected="false" type="button">ノーツ数を逆算</button><button role="tab" id="tP" aria-selected="false" type="button">部屋えらび</button></div>
 <div class="fwd">
@@ -422,7 +423,7 @@ function renderRev(){const top=$('top');top.classList.toggle('mode-rev',st.mode=
  lab.textContent=st.how==='min'?'3色の合計で最小の数':st.how==='all'?'3色それぞれ必要な数':st.how+'ノーツの必要数';need.textContent=(st.how==='all'?'各 ':st.how==='min'?'合計 ':'')+fmt(r.n)+'個';
  const nn=r.notes,cols={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'};
  box.innerHTML=['Da','Vo','Pf'].map(k=>`<div style="border-color:${cols[k]}">${k}ノーツ<b>${fmt(nn[k])}</b></div>`).join('')+`<div style="border-color:var(--accent);grid-column:1/-1">このときの予想スコア<b>${fmt(r.score)}</b>${now>=st.target?'（いまの入力ですでに達成）':''}</div>`}
-const ROOMS=[{id:'sph',name:'スフィアステージ',main:'Da',sub:'Pf'},{id:'spe',name:'スペシャルルーム',main:'Vo',sub:'Da'},{id:'mega',name:'メガストリームメインスタジオ',main:'Pf',sub:'Vo'},{id:'kyo',name:'競技場',main:'Da',sub:null}];
+const ROOMS=[{id:'sph',name:'スフィアステージ',main:'Da',sub:'Pf'},{id:'spe',name:'スペシャルルーム',main:'Vo',sub:'Da'},{id:'mega',name:'メガストリームメインスタジオ',short:'メガストリーム',main:'Pf',sub:'Vo'},{id:'kyo',name:'競技場',main:'Da',sub:null}];
 const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12,3:14},4:{0:10,1:12,2:13,3:14,4:16}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const ks=Object.keys(t).map(Number);const k=Math.max(...ks);return t[k]+(m-k)};
 function dropBase(R,c,mul){mul=mul||{};const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
@@ -486,7 +487,7 @@ function renderRooms(){if(st.mode!=='room')return;const COLS={Da:'var(--da)',Vo:
  const left=DEAD-L+1,need=Math.max(0,FMAX-st.gauge);
  $('fplan').textContent=inF?`FEVER中（あと${st.fl}回）`:left>0?`FEVERまでゲージあと${need}（あと6のレッスンまでに・1回${(need/left).toFixed(1)}）`:'FEVERの期限を過ぎています';
  const tg=(k,o)=>`style="background:${COLS[k]};${o?'opacity:.85;':''}${k==='Pf'?'color:#2a2100':''}"`;
- $('rooms').innerHTML=res.map(({R,c,d,g,gain})=>{const best=g!==null&&g===bestG&&st.cards.length,s=d&&!inF?gStatus(st.gauge,gain,L):null;return`<div class="rm${best?' best':''}" data-r="${R.id}" style="border-color:${COLS[R.main]}">${best?'<span class="badge">おすすめ</span>':''}<div class="rmh"><b>${R.name}</b></div>
+ $('rooms').innerHTML=res.map(({R,c,d,g,gain})=>{const best=g!==null&&g===bestG&&st.cards.length,s=d&&!inF?gStatus(st.gauge,gain,L):null;return`<div class="rm${best?' best':''}" data-r="${R.id}" style="border-color:${COLS[R.main]}">${best?'<span class="badge">おすすめ</span>':''}<div class="rmh"><b title="${R.name}">${R.short||R.name}</b></div>
 <div class="tags"><span class="tag" ${tg(R.main)}>メイン${R.main}</span>${R.sub?`<span class="tag" ${tg(R.sub,1)}>サブ${R.sub}</span>`:'<span class="tag" style="background:rgba(0,0,0,.25)">サブなし</span>'}${c.prev?'<span class="tag pv">予習×2</span>':''}</div>
 <div class="ppl">${['Da','Vo','Pf'].map(k=>`<div class="stp" style="border-color:${COLS[k]}"><span class="sl">${k}</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><span class="cnt"><b>${c[k]}</b><small>人</small></span><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
 <div class="rdrop">${d?`<div class="dn"><span>${R.main} <b>${d.main}</b></span>${R.sub?`<span>${R.sub} <b>${d.sub}</b></span>`:''}${inF?'':`<span>ゲージ <b>＋${gain}</b></span>`}</div>${s?`<span class="gs ${s.k}">${s.t}</span>`:''}${st.cards.length?`<div class="g">＋${fmt(g)}</div>`:''}`:''}</div>
