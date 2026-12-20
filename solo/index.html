@@ -188,7 +188,7 @@ summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:p
 <li><b>総合値</b>：編成した全カード（MAIN＋SUB）のDa・Vo・Pfの合計。ソロではメンバーボーナス・ポジションボーナスはつきません。</li>
 <li><b>ノーツボーナス</b>：カードごとに「属性の値 × 集めたその色のノーツ数 × 0.001」を切り上げて合計。SUBのカードも含みます。</li>
 <li><b>ライブスキル</b>：MAINの5枚だけが確定で発動。「スキル対象の値 × 倍率」を切り捨て。少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。STARS!のカードのスキルは発動しません。</li>
-<li><b>ドロップスキル</b>：ノーツ取得スキルを持つMAINのカードが部屋にいると、そのカードの属性のノーツ（メインもサブも）が、少しアップ＋20%、アップ＋30%増えます（かなりアップは未確認で＋40%として計算）。2人いると足し算（少し＋アップ＝＋50%）、特別レッスンのかなり（＋10%）とも足し算で、端数は切り上げ。サブは「四捨五入した元の値＋切り上げ(丸める前の元の値×ボーナス率)」です。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。部屋えらびでは、そのカードがいる部屋のボタンを押してください。</li>
+<li><b>ドロップスキル</b>：ノーツ取得スキルを持つMAINのカードが部屋にいると、そのカードの属性のノーツ（メインもサブも）に「切り上げ(通常値×倍率)」が足されます。倍率は少しアップ15%、アップ30%、かなりアップ60%（レアリティで違いはありません）。サブの通常値は四捨五入してからかけます。2人いるときや特別レッスンのかなり（10%）は、それぞれ別に切り上げて足します。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。部屋えらびでは、そのカードがいる部屋のボタンを押してください。</li>
 <li><b>MAINとキャラの属性</b>：部屋に出るキャラ5人の属性は、MAINの5枚の属性（一番高いステータス）と同じになります。「平均スコアが最大」は、キャラがランダムに部屋に入る20レッスンを何千回も試した平均（期待値）が一番高いMAIN、「運が最高のとき」は、毎回一番良い組み合わせでキャラが来てFEVERも全部×3だった場合の上限が一番高いMAINを選びます。</li><li><b>FEVER</b>：1レッスンで「9−人数」たまり（予習した部屋は×2、無人の部屋は0）、100で突入して5レッスン続きます。画面の「あと20」〜「あと1」の20レッスンのうち、最後の5回（あと5〜あと1）を全部FEVERにするには、「あと6」のレッスンの終わりまでに100にする必要があります。</li><li>編成は最大20枚（MAIN5枚＋SUB最大15枚、SUB枠はファン数に応じて開放）。</li>
 </ul>
 <p class="src">参考：<a href="https://ensemble-stars-basic.zendesk.com/hc/ja/articles/45861113544345">ソロプロデュースについて（公式ヘルプ）</a> ／ <a href="https://pci.hatenablog.com/entry/2025/04/10/220752">スコア計算の解説記事</a> ／ BASICスコア計算シート。スコアは予想値で、実際の結果と少しずれることがあります。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
@@ -298,8 +298,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>Number(n||0).toLocaleString('ja-JP');
 const num=v=>{const s=String(v??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'');return s?parseInt(s,10):0};
 const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','かなりアップ'],['c','超アップ']];
-const DR=[['none','なし'],['s','少しアップ ＋20%'],['u','アップ ＋30%'],['k','かなりアップ ＋40%（未確認）']],DB={none:0,s:20,u:30,k:40};
-const bUp=(x,B)=>B?Math.ceil(x*(100+B)/100-1e-9):x,bSub=(raw,B)=>Math.round(raw)+(B?Math.ceil(raw*B/100-1e-9):0);
+const DR=[['none','なし'],['s','少しアップ ＋15%'],['u','アップ ＋30%'],['k','かなりアップ ＋60%']],DB={none:0,s:15,u:30,k:60};
+const bUp=(x,L)=>x+(L||[]).reduce((a,r)=>a+Math.ceil(x*r/100-1e-9),0),bSub=(raw,L)=>bUp(Math.round(raw),L);
 const COL={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'};
 let st={cards:[],notes:{Da:100,Vo:100,Pf:100},auto:true,autoMode:'ev',lesson:1,gauge:0,mode:'fwd',target:0,rooms:{sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}},kanari:false,fever:1,how:'min',hv:2,m:{k:'0.3',c:'0.5',u:'',s:'',d:'c',stars:'off'}},seq=1;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,m:{...st.m,...(o.m||{})},notes:{...st.notes,...(o.notes||{})}};st.cards.forEach(c=>{if(c.lv==='dlfs')c.lv='c'});for(const k in st.rooms)if(!st.rooms[k].dh)st.rooms[k].dh=[];seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1;if(o.hv!==2){st.how='min';st.hv=2}if(!o.rooms)st.rooms=JSON.parse(JSON.stringify({sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}}))}}catch(e){}
@@ -398,9 +398,9 @@ const ROOMS=[{id:'sph',name:'スフィアステージ',main:'Da',sub:'Pf'},{id:'
 const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12,3:14},4:{0:10,1:12,2:13,3:14,4:16}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const ks=Object.keys(t).map(Number);const k=Math.max(...ks);return t[k]+(m-k)};
 function dropBase(R,c,mul){mul=mul||{};const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0;
- const main=bUp(R.sub?main2(n,m):10+n+2*m,mul[R.main]||0);return{main,sub:R.sub?bSub(3.5*p+.7*ms,mul[R.sub]||0):0,n}}
+ const main=bUp(R.sub?main2(n,m):10+n+2*m,mul[R.main]);return{main,sub:R.sub?bSub(3.5*p+.7*ms,mul[R.sub]):0,n}}
 const holders=()=>st.cards.filter(c=>c.main&&c.dr&&c.dr!=='none');
-function roomMul(c){const h=holders(),m={Da:0,Vo:0,Pf:0};(c.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{m[attrOf(x)]+=DB[x.dr]||0});return m}
+function roomMul(c){const h=holders(),m={Da:[],Vo:[],Pf:[]};(c.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{m[attrOf(x)].push(DB[x.dr]||0)});return m}
 function drops(R,c){const b=dropBase(R,c,roomMul(c));if(!b)return null;const k=(st.fever||1)*(c.prev?2:1);return{main:b.main*k,sub:b.sub*k,n:b.n}}
 const TOTAL=20,FLEN=5,FMAX=100,DEAD=TOTAL-FLEN;
 const gaugeGain=(n,prev)=>n?(9-n)*(prev?2:1):0;
@@ -412,14 +412,14 @@ function choose(opts,g,L,inFever){if(!opts.length)return null;if(inFever)return 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function simulate(chars,V,runs){const R=rng(12345),tot={Da:0,Vo:0,Pf:0};let fev=0,entry=0,flessons=0;
  for(let k=0;k<runs;k++){let g=0,fl=0,used=false;const nt={Da:0,Vo:0,Pf:0};
-  for(let L=1;L<=TOTAL;L++){const rooms=ROOMS.map(()=>({Da:0,Vo:0,Pf:0,mul:{Da:0,Vo:0,Pf:0}}));for(const ch of chars){const r=rooms[Math.floor(R()*4)];r[ch.a]++;r.mul[ch.a]+=ch.m}
+  for(let L=1;L<=TOTAL;L++){const rooms=ROOMS.map(()=>({Da:0,Vo:0,Pf:0,mul:{Da:[],Vo:[],Pf:[]}}));for(const ch of chars){const r=rooms[Math.floor(R()*4)];r[ch.a]++;if(ch.m)r.mul[ch.a].push(ch.m)}
    const opts=[];ROOMS.forEach((Rm,i)=>{const b=dropBase(Rm,rooms[i],rooms[i].mul);if(!b)return;opts.push({Rm,b,gain:gaugeGain(b.n,false),v:b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0)})});
    const inF=fl>0,o=choose(opts,g,L,inF);if(!o)continue;const mul=inF?(R()<.5?2:3):1;
    nt[o.Rm.main]+=o.b.main*mul;if(o.Rm.sub)nt[o.Rm.sub]+=o.b.sub*mul;
    if(inF){fl--;flessons++}else if(!used){g+=o.gain;if(g>=FMAX){used=true;fl=FLEN;fev++;entry+=L}}}
   for(const c in nt)tot[c]+=nt[c]}
  for(const c in tot)tot[c]/=runs;return{notes:tot,feverRate:fev/runs,entry:fev?entry/fev:0,flessons:flessons/runs}}
-function luckMax(cnt,V,cards){const best={1:0,2:0,3:0,4:0};let bestOpt=null;const bs={Da:[],Vo:[],Pf:[]};(cards||[]).forEach(c=>bs[attrOf(c)].push(DB[c.dr]||0));['Da','Vo','Pf'].forEach(k=>bs[k].sort((a,b)=>b-a));const topB=(k,n)=>bs[k].slice(0,n).reduce((a,b)=>a+b,0);
+function luckMax(cnt,V,cards){const best={1:0,2:0,3:0,4:0};let bestOpt=null;const bs={Da:[],Vo:[],Pf:[]};(cards||[]).forEach(c=>bs[attrOf(c)].push(DB[c.dr]||0));['Da','Vo','Pf'].forEach(k=>bs[k].sort((a,b)=>b-a));const topB=(k,n)=>bs[k].slice(0,n).filter(Boolean);
  for(const Rm of ROOMS)for(let d=0;d<=cnt.Da;d++)for(let v=0;v<=cnt.Vo;v++)for(let p=0;p<=cnt.Pf;p++){const n=d+v+p;if(n<1||n>4)continue;const b=dropBase(Rm,{Da:d,Vo:v,Pf:p},{Da:topB('Da',d),Vo:topB('Vo',v),Pf:topB('Pf',p)});
   const val=b.main*V[Rm.main]+(Rm.sub?b.sub*V[Rm.sub]:0);if(val>best[n])best[n]=val}
  let top=-1,plan=null;const pre=DEAD;for(let c1=0;c1<=pre;c1++)for(let c2=0;c2<=pre-c1;c2++)for(let c3=0;c3<=pre-c1-c2;c3++){const c4=pre-c1-c2-c3;
