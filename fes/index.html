@@ -138,9 +138,9 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 
 </div>
 <div class="notes" id="notesBox">
-<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>Daノーツ</span></span><input id="nDa" inputmode="numeric" value="100"></label>
-<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>Voノーツ</span></span><input id="nVo" inputmode="numeric" value="100"></label>
-<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>Pfノーツ</span></span><input id="nPf" inputmode="numeric" value="100"></label>
+<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>Daノーツ</span></span><input id="nDa" inputmode="numeric" value="0"></label>
+<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>Voノーツ</span></span><input id="nVo" inputmode="numeric" value="0"></label>
+<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>Pfノーツ</span></span><input id="nPf" inputmode="numeric" value="0"></label>
 </div>
 <div class="warn" id="warn" role="status"></div>
 </div></section>
@@ -373,7 +373,7 @@ const COL={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'},CS=['Da','Vo','Pf'];
 const PRESETS={solo:{name:'ソロと同じ部屋',rooms:[['スフィアステージ','Da','Pf'],['スペシャルルーム','Vo','Da'],['メガストリームメインスタジオ','Pf','Vo'],['競技場','Da','']]},
  mellow:{name:'土曜放送：MELLOW DEAR US（上級）',rooms:[['競技場','Da','Vo'],['スフィアステージ','Vo','Pf'],['メガストリームメインスタジオ','Vo',''],['パサージュエリア','Pf','Vo']]}};
 const mkRooms=p=>PRESETS[p].rooms.map(([name,main,sub],i)=>({id:'r'+i,name,main,sub,Da:0,Vo:0,Pf:0,prev:false,dh:[]}));
-let st={cards:[],notes:{Da:100,Vo:100,Pf:100},skMode:'ev',skRate:60,mode:'fwd',target:0,how:'min',lesson:1,gauge:0,fever:1,sp:'none',rooms:mkRooms('solo'),fl:0,hist:[]},seq=1;
+let st={cards:[],notes:{Da:0,Vo:0,Pf:0},skMode:'ev',skRate:60,mode:'fwd',target:0,how:'min',lesson:1,gauge:0,fever:1,sp:'none',rooms:mkRooms('solo'),fl:0,hist:[]},seq=1;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,notes:{...st.notes,...(o.notes||{})}};st.cards.forEach(c=>{if(c.lv==='dlfs')c.lv='c'});st.rooms.forEach(r=>{if(!r.dh)r.dh=[]});seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const attrOf=c=>c.Da>=c.Vo&&c.Da>=c.Pf?'Da':c.Vo>=c.Pf?'Vo':'Pf';
@@ -450,7 +450,8 @@ function renderRev(){const top=$('top');top.classList.toggle('mode-rev',st.mode=
  const r=solve(st.how);if(!r){need.textContent='届きません';lab.textContent='この編成ではノーツを集めても届きません';box.innerHTML='';return}
  lab.textContent=st.how==='min'?'3色の合計で最小の数':st.how==='all'?'3色それぞれ必要な数':st.how+'ノーツの必要数';need.textContent=(st.how==='all'?'各 ':st.how==='min'?'合計 ':'')+fmt(r.n)+'個';
  box.innerHTML=CS.map(k=>`<div style="border-color:${COL[k]}">${k}ノーツ<b>${fmt(r.notes[k])}</b></div>`).join('')+`<div style="border-color:var(--accent);grid-column:1/-1">このときの予想スコア<b>${fmt(r.score)}</b></div>`}
-$('tF').addEventListener('click',()=>{st.mode='fwd';renderTop();save()});$('tR').addEventListener('click',()=>{st.mode='rev';renderTop();save();$('target').focus()});$('tP').addEventListener('click',()=>{st.mode='room';renderTop();save()});
+$('tF').addEventListener('click',()=>{st.mode='fwd';renderTop();save()});$('tR').addEventListener('click',()=>{st.mode='rev';renderTop();save();$('target').focus()});function zeroAtStart(){if(st.lesson===1){st.notes={Da:0,Vo:0,Pf:0};syncNotes()}}
+$('tP').addEventListener('click',()=>{st.mode='room';zeroAtStart();renderTop();save()});
 $('target').value=st.target?fmt(st.target):'';$('target').addEventListener('input',e=>{st.target=num(e.target.value);renderRev();save()});
 $('target').addEventListener('change',e=>{e.target.value=st.target?fmt(st.target):''});
 $('how2').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;st.how=b.dataset.m;renderRev();save()});
@@ -527,7 +528,7 @@ $('undo').addEventListener('click',()=>{const h=st.hist||[];if(!h.length)return;
 $('rooms').addEventListener('change',e=>{const el=e.target;if(el.id==='spRes2'){st.sp=el.value;$('spRes').value=st.sp;save();return}const rm=el.closest('.rm');if(!rm)return;const R=st.rooms.find(r=>r.id===rm.dataset.r);if(!R)return;
  if(el.dataset.c){R[el.dataset.c]=el.value.trim();if(R.sub===R.main)R.sub=''}renderRooms();save()});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=+b.dataset.v;st.fever=st.fever===v?1:v;if(st.fever>1&&!st.fl)st.fl=FLEN;if(st.fever===1)st.fl=0;renderRooms();save()});
-document.querySelector('.prog').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;st.lesson=Math.min(TOTAL+1,Math.max(1,st.lesson-(+b.dataset.d)));renderRooms();save()});
+document.querySelector('.prog').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;st.lesson=Math.min(TOTAL+1,Math.max(1,st.lesson-(+b.dataset.d)));zeroAtStart();render()});
 $('pGauge').addEventListener('input',e=>{st.gauge=Math.min(FMAX,num(e.target.value));renderRooms();save()});
 $('spRes').addEventListener('change',e=>{st.sp=e.target.value;renderRooms();save()});
 $('preset').addEventListener('change',e=>{if(!PRESETS[e.target.value])return;st.rooms=mkRooms(e.target.value);e.target.value='';renderRooms();save()});

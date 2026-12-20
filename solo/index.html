@@ -144,9 +144,9 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <div class="rooms" id="rooms"></div>
 </div>
 <div class="notes" id="notesBox">
-<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>Daノーツ</span></span><input id="nDa" inputmode="numeric" value="100"></label>
-<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>Voノーツ</span></span><input id="nVo" inputmode="numeric" value="100"></label>
-<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>Pfノーツ</span></span><input id="nPf" inputmode="numeric" value="100"></label>
+<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>Daノーツ</span></span><input id="nDa" inputmode="numeric" value="0"></label>
+<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>Voノーツ</span></span><input id="nVo" inputmode="numeric" value="0"></label>
+<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>Pfノーツ</span></span><input id="nPf" inputmode="numeric" value="0"></label>
 </div>
 <div class="warn" id="warn" role="status"></div>
 </div></section>
@@ -330,7 +330,7 @@ const LV=[['none','なし'],['s','少しアップ'],['u','アップ'],['k','か�
 const DR=[['none','なし'],['s','少しアップ ＋15%'],['u','アップ ＋30%'],['k','かなりアップ ＋60%']],DB={none:0,s:15,u:30,k:60};
 const bUp=(x,L)=>x+(L||[]).reduce((a,r)=>a+Math.ceil(x*r/100-1e-9),0),bSub=(raw,L)=>bUp(Math.round(raw),L);
 const COL={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'};
-let st={cards:[],notes:{Da:100,Vo:100,Pf:100},auto:true,autoMode:'ev',lesson:1,gauge:0,mode:'fwd',target:0,rooms:{sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}},kanari:false,fever:1,how:'min',hv:2,m:{k:'0.3',c:'0.5',u:'',s:'',d:'c',stars:'off'}},seq=1;
+let st={cards:[],notes:{Da:0,Vo:0,Pf:0},auto:true,autoMode:'ev',lesson:1,gauge:0,mode:'fwd',target:0,rooms:{sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}},kanari:false,fever:1,how:'min',hv:2,m:{k:'0.3',c:'0.5',u:'',s:'',d:'c',stars:'off'}},seq=1;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.cards)){st={...st,...o,m:{...st.m,...(o.m||{})},notes:{...st.notes,...(o.notes||{})}};st.cards.forEach(c=>{if(c.lv==='dlfs')c.lv='c'});for(const k in st.rooms)if(!st.rooms[k].dh)st.rooms[k].dh=[];seq=st.cards.reduce((a,c)=>Math.max(a,c.id||0),0)+1;if(o.hv!==2){st.how='min';st.hv=2}if(!o.rooms)st.rooms=JSON.parse(JSON.stringify({sph:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},spe:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},mega:{Da:0,Vo:0,Pf:0,prev:false,dh:[]},kyo:{Da:0,Vo:0,Pf:0,prev:false,dh:[]}}))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const attrOf=c=>c.Da>=c.Vo&&c.Da>=c.Pf?'Da':c.Vo>=c.Pf?'Vo':'Pf';
@@ -512,9 +512,10 @@ $('rooms').addEventListener('click',e=>{const hb=e.target.closest('button[data-h
 $('undo').addEventListener('click',()=>{const h=st.hist||[];if(!h.length)return;const x=h.pop();Object.assign(st,JSON.parse(x.s));syncNotes();render()});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;st.fever=st.fever===v?1:v;if(st.fever>1&&!st.fl)st.fl=FLEN;if(st.fever===1)st.fl=0;renderRooms();save()});
 document.querySelector('.prog').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const d=+b.dataset.d;
- if(b.dataset.p==='lesson'){st.lesson=Math.min(TOTAL+1,Math.max(1,st.lesson-d))}else{st.gauge=Math.min(FMAX,Math.max(0,st.gauge+d))}renderRooms();save()});
+ if(b.dataset.p==='lesson'){st.lesson=Math.min(TOTAL+1,Math.max(1,st.lesson-d));zeroAtStart();render();return}else{st.gauge=Math.min(FMAX,Math.max(0,st.gauge+d))}renderRooms();save()});
 $('pGauge').addEventListener('input',e=>{st.gauge=Math.min(FMAX,num(e.target.value));renderRooms();save()});
-$('tP').addEventListener('click',()=>{st.mode='room';render()});
+function zeroAtStart(){if(st.lesson===1){st.notes={Da:0,Vo:0,Pf:0};syncNotes()}}
+$('tP').addEventListener('click',()=>{st.mode='room';zeroAtStart();render()});
 $('tF').addEventListener('click',()=>{st.mode='fwd';render()});$('tR').addEventListener('click',()=>{st.mode='rev';render();$('target').focus()});
 $('target').value=st.target?fmt(st.target):'';$('target').addEventListener('input',e=>{st.target=num(e.target.value);renderTop();save()});
 $('target').addEventListener('change',e=>{e.target.value=st.target?fmt(st.target):''});
