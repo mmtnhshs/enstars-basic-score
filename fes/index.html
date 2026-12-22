@@ -130,7 +130,7 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <div class="pg"><span class="sl">FEVERゲージ</span><div class="sc" style="justify-content:center;padding:2px 6px"><input id="pGauge" inputmode="numeric" aria-label="FEVERゲージ" style="text-align:center;max-width:120px;min-height:40px;background:#fff;color:#0f3056"></div></div>
 <div class="pg"><span class="sl">FEVER中</span><div class="mods" id="mods"><button type="button" data-v="2" aria-pressed="false">×2</button><button type="button" data-v="3" aria-pressed="false">×3</button></div></div></div>
 <div class="undo"><button type="button" id="undo">↶ ひとつ前に戻る</button><span id="undoMsg"></span></div>
-<div class="rowc"><label class="lab spsel">特別レッスン<select id="spRes"><option value="none">まだ／失敗</option><option value="s">少しアップ成功</option><option value="m">中アップ成功</option><option value="k">かなりアップ成功</option></select></label>
+<div class="rowc"><label class="lab spsel">スペシャルレッスン<select id="spRes"><option value="none">まだ／失敗</option><option value="s">少しアップ成功</option><option value="m">中アップ成功</option><option value="k">かなりアップ成功</option></select></label>
 <label class="lab spsel">部屋の色<select id="preset" aria-label="部屋の色をまとめて設定"><option value="">まとめて設定…</option><option value="solo">ソロと同じ部屋</option></select></label></div>
 <p class="fplan" id="fplan"></p>
 <p class="lab" id="mainAttrs" style="margin:4px 0 8px"></p>
@@ -202,8 +202,8 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <li><b>ノーツボーナス</b>：5枚それぞれ「属性の値×集めたその色のノーツ数×0.001」を切り上げて合計します（SUPPORTも含む）。</li>
 <li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
 <li><b>部屋のドロップ</b>：部屋の人数とメイン属性の一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.7×サブ一致人数」を四捨五入した値です。部屋に出るキャラの属性は、編成5枚の属性と同じです。</li>
-<li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードが部屋にいると、そのカードの属性のノーツ（メインもサブも）に「切り上げ(通常値×倍率)」が足されます。倍率は少しアップ15%、アップ30%、かなりアップ60%（レアリティで違いはありません）。サブの通常値は四捨五入してからかけます。2人いるときや特別レッスンのかなり（10%）は、それぞれ別に切り上げて足します。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。部屋えらびでは、そのカードがいる部屋のボタンを押してください。</li>
-<li><b>特別レッスン</b>（あと10のレッスン）：成功すると次のレッスンから、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツに切り上げ(通常値×10%)を足す、とゲージ＋1。失敗してもゲージは増えません。</li>
+<li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードが部屋にいると、そのカードの属性のノーツ（メインもサブも）に「切り上げ(通常値×倍率)」が足されます。倍率は少しアップ15%、アップ30%、かなりアップ60%（レアリティで違いはありません）。サブの通常値は四捨五入してからかけます。2人いるときやスペシャルレッスンのかなり（10%）は、それぞれ別に切り上げて足します。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。部屋えらびでは、そのカードがいる部屋のボタンを押してください。</li>
+<li><b>スペシャルレッスン</b>（あと11のレッスンのあと。残りレッスン数は減りません）：成功するとあと10のレッスンから、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツに切り上げ(通常値×10%)を足す、とゲージ＋1。失敗してもゲージは増えません。</li>
 <li><b>FEVER</b>：1レッスンで「9−人数」（無人は0、予習した部屋は×2）。100で突入して5レッスン続き、ノーツが×2か×3になります。最後のレッスンで100を超えると、次の周はFEVERから始まります。</li>
 <li><b>シェアスペース</b>：会話イベントが必ず起き、3択でFEVER＋10、ノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。サイトではノーツの色ごとにボタンを分けています。このノーツには予習やFEVERの倍率はかかりません（FEVER中も10個のまま）。FEVER以外の答えではゲージは増えません。</li><li><b>アピールトーク・ミニトーク</b>：4つの部屋でレッスンしたあと、「会話は起きた？」の枠が出ます。アピールトーク（3択：アピールスター・ノーツ・ステータスピース）やミニトーク（2択：FEVERかノーツ）でもらったものを押すと、ゲージやノーツに足します。ノーツはすべて10個、ミニトークのFEVERは＋10として計算しています。何もなければ「何も起きなかった」か、そのまま次の部屋を選んでください。</li><li><b>おすすめの部屋</b>：「ノーツで増えるスコア＋FEVERゲージの価値」で決めています（ゲージ1あたり、その回の一番いい部屋のノーツ価値×0.075。シェアスペースは5つの答えのうち一番いいもので比べます）。部屋の色はイベントやコースに合わせて部屋ごとに変えられます。</li><li><b>予習</b>：「無人で入る」を押すと、次のレッスンでその部屋に予習（ノーツもゲージも×2）がつきます。</li><li><b>自動で進む</b>：部屋えらびで部屋や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、部屋の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
 </ul>
@@ -503,7 +503,7 @@ function renderRev(){const top=$('top');top.classList.toggle('mode-rev',st.mode=
  const r=solve(st.how);if(!r){need.textContent='届きません';lab.textContent='この編成ではノーツを集めても届きません';box.innerHTML='';return}
  lab.textContent=st.how==='min'?'3色の合計で最小の数':st.how==='all'?'3色それぞれ必要な数':st.how+'ノーツの必要数';need.textContent=(st.how==='all'?'各 ':st.how==='min'?'合計 ':'')+fmt(r.n)+'個';
  box.innerHTML=CS.map(k=>`<div style="border-color:${COL[k]}">${k}ノーツ<b>${fmt(r.notes[k])}</b></div>`).join('')+`<div style="border-color:var(--accent);grid-column:1/-1">このときの予想スコア<b>${fmt(r.score)}</b></div>`}
-$('tF').addEventListener('click',()=>{st.mode='fwd';renderTop();save()});$('tR').addEventListener('click',()=>{st.mode='rev';renderTop();save();$('target').focus()});function zeroAtStart(){if(st.lesson===1){st.notes={Da:0,Vo:0,Pf:0};syncNotes()}}
+$('tF').addEventListener('click',()=>{st.mode='fwd';renderTop();save()});$('tR').addEventListener('click',()=>{st.mode='rev';renderTop();save();$('target').focus()});function zeroAtStart(){if(st.lesson<SPL)st.spDone=false;if(st.lesson===1){st.notes={Da:0,Vo:0,Pf:0};syncNotes()}}
 $('tP').addEventListener('click',()=>{st.mode='room';zeroAtStart();renderTop();save()});
 $('target').value=st.target?fmt(st.target):'';$('target').addEventListener('input',e=>{st.target=num(e.target.value);renderRev();save()});
 $('target').addEventListener('change',e=>{e.target.value=st.target?fmt(st.target):''});
@@ -515,7 +515,7 @@ const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*
 const TOTAL=20,FMAX=100,SPL=11;
 const holders=()=>st.cards.filter(c=>c.dr&&c.dr!=='none');
 function roomMul(R){const h=holders(),m={Da:[],Vo:[],Pf:[]};(R.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{m[attrOf(x)].push(DB[x.dr]||0)});return m}
-function drops(R,c,L){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0,mul=roomMul(R),sp=L>SPL?st.sp:'none',kb=sp==='k'?10:0;
+function drops(R,c,L){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0,mul=roomMul(R),sp=st.spDone&&L>=SPL?st.sp:'none',kb=sp==='k'?10:0;
  const ad=k=>kb?[...mul[k],kb]:mul[k];let main=bUp(R.sub?main2(n,m):10+n+2*m,ad(R.main)),sub=R.sub?bSub(3.5*p+.7*ms,ad(R.sub)):0,g=9-n;
  if(sp==='s')main+=1;else if(sp==='m'){main+=1;if(R.sub)sub+=1;g+=1}else if(sp==='k')g+=1;
  const k=(st.fever||1)*(c.prev?2:1);return{main:main*k,sub:sub*k,n,gain:(st.fever>1?0:g*(c.prev?2:1))}}
@@ -531,7 +531,7 @@ function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever
  const over=CS.filter(k=>ra[k]>ma[k]);
  $('mainAttrs').textContent=st.cards.length?`編成：Da ${ma.Da}・Vo ${ma.Vo}・Pf ${ma.Pf}`+(over.length?`（${over.join('・')}が多すぎます）`:''):'';
  if(L>TOTAL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>この周は終わり</b><p class="rdrop">Da ${st.notes.Da}・Vo ${st.notes.Vo}・Pf ${st.notes.Pf}<br>${st.fever>1?`次の周：FEVER あと${st.fl}回`:`次の周：ゲージ ${st.gauge}`}</p><button type="button" class="go" data-act="next">次の周へ（ノーツを0に戻す）</button></div>`;const xe=extraHtml();if(xe)$('rooms').insertAdjacentHTML('afterbegin',xe);return}
- if(L===SPL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>特別レッスン</b><label class="lab spsel2">結果<select id="spRes2">${[['none','失敗'],['s','少しアップ成功'],['m','中アップ成功'],['k','かなりアップ成功']].map(([v,t])=>`<option value="${v}"${st.sp===v?' selected':''}>${t}</option>`).join('')}</select></label><button type="button" class="go" data-act="sp">特別レッスンを終えて次へ</button></div>`;const xs=extraHtml();if(xs)$('rooms').insertAdjacentHTML('afterbegin',xs);return}
+ if(L===SPL&&!st.spDone){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>スペシャルレッスン</b><label class="lab spsel2">結果<select id="spRes2">${[['none','失敗'],['s','少しアップ成功'],['m','中アップ成功'],['k','かなりアップ成功']].map(([v,t])=>`<option value="${v}"${st.sp===v?' selected':''}>${t}</option>`).join('')}</select></label><button type="button" class="go" data-act="sp">スペシャルレッスンを終えて次へ</button></div>`;const xs=extraHtml();if(xs)$('rooms').insertAdjacentHTML('afterbegin',xs);return}
  const res=st.rooms.map(R=>{const d=drops(R,R,L);if(!d)return{R,d:null};const v=noteValue(d,R);return{R,d,v}});
  const bestV=Math.max(0,...res.filter(r=>r.d).map(r=>r.v)),w=inF?0:.075*bestV;
  const ss=ssOpts(inF);ss.forEach(o=>o.score=o.v+o.gain*w);const ssBest=ss.reduce((a,b)=>b.score>a.score?b:a);
@@ -557,7 +557,7 @@ function addExtra(k){const prevL=st.lesson-1;if(k==='none'){st.pend=null;renderR
  else{snap(`あと${TOTAL+1-prevL}の会話：${['赤','青','黄'][CS.indexOf(k)]}ノーツ＋10`);st.notes[k]+=10}st.pend=null;syncNotes();render()}
 function dhHtml(R){const h=holders();if(!h.length)return'';const ds=R.dh||[];return`<div class="dh">${h.map(x=>`<button type="button" data-h="${x.id}" aria-pressed="${ds.includes(x.id)}">${esc(x.name||'カード'+(st.cards.indexOf(x)+1))} ${attrOf(x)}＋${DB[x.dr]}%</button>`).join('')}</div>`}
 function syncNotes(){CS.forEach(k=>{$('n'+k).value=st.notes[k]})}
-function snap(label){(st.hist=st.hist||[]).push({label,s:JSON.stringify({notes:st.notes,lesson:st.lesson,gauge:st.gauge,fever:st.fever,fl:st.fl,sp:st.sp,rooms:st.rooms,pend:st.pend||null})});if(st.hist.length>40)st.hist.shift()}
+function snap(label){(st.hist=st.hist||[]).push({label,s:JSON.stringify({notes:st.notes,lesson:st.lesson,gauge:st.gauge,fever:st.fever,fl:st.fl,sp:st.sp,spDone:!!st.spDone,rooms:st.rooms,pend:st.pend||null})});if(st.hist.length>40)st.hist.shift()}
 function nextLesson(gain,emptyRoom){let m='';
  if(st.fever>1){st.fl=Math.max(0,(st.fl||FLEN)-1);if(!st.fl){st.fever=1;m='FEVERが終わりました'}}
  else{st.gauge+=gain;if(st.gauge>=FMAX){st.gauge=0;st.fever=2;st.fl=FLEN;m='FEVER突入！×3のときは上のボタンで切り替えてください'}}
@@ -573,8 +573,8 @@ $('rooms').addEventListener('click',e=>{const hb=e.target.closest('button[data-h
  const go=e.target.closest('button[data-go]');if(go){goRoom(st.rooms.find(r=>r.id===go.closest('.rm').dataset.r));return}
  const xb=e.target.closest('button[data-x]');if(xb){addExtra(xb.dataset.x);return}
  const sb=e.target.closest('button[data-ss]');if(sb){goSS(sb.dataset.ss);return}
- const a=e.target.closest('button[data-act]');if(a){if(a.dataset.act==='sp'){snap(`あと${TOTAL+1-st.lesson}：特別レッスン`);st.lesson++;syncNotes();render()}
-  else{snap('次の周へ');st.lesson=1;st.notes={Da:0,Vo:0,Pf:0};st.sp='none';st.rooms.forEach(r=>{r.Da=0;r.Vo=0;r.Pf=0;r.dh=[];r.prev=false});syncNotes();render()}return}
+ const a=e.target.closest('button[data-act]');if(a){if(a.dataset.act==='sp'){snap(`あと${TOTAL+1-st.lesson}：スペシャルレッスン`);st.spDone=true;st.pend=null;syncNotes();render()}
+  else{snap('次の周へ');st.lesson=1;st.spDone=false;st.notes={Da:0,Vo:0,Pf:0};st.sp='none';st.rooms.forEach(r=>{r.Da=0;r.Vo=0;r.Pf=0;r.dh=[];r.prev=false});syncNotes();render()}return}
  const b=e.target.closest('button[data-d]');if(!b)return;const R=st.rooms.find(r=>r.id===b.closest('.rm').dataset.r),k=b.dataset.k,d=+b.dataset.d,n=R.Da+R.Vo+R.Pf;
  if(d>0&&n>=4)return;if(d>0&&st.rooms.reduce((s,r)=>s+r.Da+r.Vo+r.Pf,0)>=5)return;R[k]=Math.max(0,R[k]+d);renderRooms();save()});
 $('undo').addEventListener('click',()=>{const h=st.hist||[];if(!h.length)return;const x=h.pop();Object.assign(st,JSON.parse(x.s));syncNotes();render();$('msg').textContent=`「${x.label}」を取り消しました`});
