@@ -441,7 +441,7 @@ function drops(R,c){const b=dropBase(R,c,roomMul(c));if(!b)return null;const k=(
 const TOTAL=20,FLEN=5,FMAX=100,DEAD=TOTAL-FLEN;
 const gaugeGain=(n,prev)=>n?(9-n)*(prev?2:1):0;
 function gStatus(g,gain,L){const g2=g+gain;if(g2>=FMAX)return{k:'ok',t:'FEVER突入',r:0};const left=DEAD-L;if(left<=0)return{k:'late',t:'期限に間に合わない',r:3};
- const need=(FMAX-g2)/left;return need<=6?{k:'ok',t:'余裕あり',r:0}:need<=7?{k:'t2',t:'このあと毎回2人以下の部屋が必要',r:1}:need<=8?{k:'t1',t:'このあと毎回1人部屋が必要',r:2}:{k:'late',t:'期限に間に合わない',r:3}}
+ const need=(FMAX-g2)/left;return need<=6?{k:'ok',t:'余裕あり',r:0}:need<=7?{k:'t2',t:'このあと2人以下の部屋が必要',r:1}:need<=8?{k:'t1',t:'このあと1人部屋が必要',r:2}:{k:'late',t:'期限に間に合わない',r:3}}
 function choose(opts,g,L,inFever){if(!opts.length)return null;if(inFever)return opts.reduce((a,b)=>b.v>a.v?b:a);
  opts.forEach(o=>o.s=gStatus(g,o.gain,L));for(const lim of [1,2]){const ok=opts.filter(o=>o.s.r<=lim);if(ok.length)return ok.reduce((a,b)=>b.v>a.v?b:a)}
  return opts.reduce((a,b)=>b.gain>a.gain||(b.gain===a.gain&&b.v>a.v)?b:a)}
