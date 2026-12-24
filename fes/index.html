@@ -3,7 +3,7 @@
 <title>フェスプロデュース スコア計算</title>
 <meta name="google-site-verification" content="XENhZOXQKRA1co4hPOj--AJs4Uo_rP9VVB-b3aa-Na8" />
 <meta name="description" content="あんスタBasic（あんさんぶるスターズ！！Basic）のフェスプロデュース（通常・イベントコース）で獲得できるスコアを計算するツール。カード詳細画面のスクショからステータスとライブスキルを読み取り、属性ボーナス・メンバーボーナス込みの予想スコア、目標スコアに必要なノーツ数、レッスンごとのおすすめの部屋を出します。">
-<meta name="claude:search" content="あんスタBasicの通常・イベントのフェスプロデュースで獲得できるスコアを計算するツール。5人の編成のステータスと枠の属性、ライブスキルを入れると、総合力・ノーツボーナス・スキル発動の見込みから予想スコアを出す。目標スコアからのノーツ数逆算、部屋の色を自由に設定できる部屋えらび、レッスン室のミニトーク、特別レッスンにも対応。">
+<meta name="claude:search" content="あんスタBasicの通常・イベントのフェスプロデュースで獲得できるスコアを計算するツール。5人の編成のステータスとポジション、ライブスキルを入れると、総合力・ノーツボーナス・スキル発動の見込みから予想スコアを出す。目標スコアからのノーツ数逆算、部屋の色を自由に設定できる部屋えらび、レッスン室のミニトーク、特別レッスンにも対応。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e2f6fc,#0a1e30);--card:light-dark(#fff,#13304a);--ink:light-dark(#0f3056,#e6f4fb);--sub:light-dark(#4a6f8c,#9fbfd6);--line:light-dark(#c4e2f0,#254866);--band:light-dark(#1650a1,#0e386d);--sky:#7ad9f5;--da:#ff2d55;--vo:#1e8af0;--pf:#ffd400;--accent:#ffd400}
@@ -198,7 +198,7 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <div class="tools"><button id="copy" type="button">表としてコピー</button><button id="clear" type="button">全部消す</button></div>
 <details><summary>計算のしかた</summary>
 <ul class="how">
-<li><b>総合力</b>：5枚のDa・Vo・Pfの合計＋属性ボーナス＋メンバーボーナス。ON STAGE枠の属性とカードの属性（一番高いステータス）が同じなら「その属性の値×0.5」（切り上げ）、ボーナスメンバーなら「そのカードの総合値×0.2」（切り上げ）が加わります。SUPPORT枠には属性ボーナスがありません。</li>
+<li><b>総合力</b>：5枚のDa・Vo・Pfの合計＋属性ボーナス＋メンバーボーナス。ダンス・ボーカル・パフォーマンスのポジションとカードの属性（一番高いステータス）が同じなら「その属性の値×0.5」（切り上げ）、ボーナスメンバーなら「そのカードの総合値×0.2」（切り上げ）が加わります。サポートポジションにはボーナスがありません。</li>
 <li><b>ノーツボーナス</b>：5枚それぞれ「属性の値×集めたその色のノーツ数×0.001」を切り上げて合計します（SUPPORTも含む）。</li>
 <li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
 <li><b>部屋のドロップ</b>：部屋の人数とメイン属性の一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.7×サブ一致人数」を四捨五入した値です。部屋に出るキャラの属性は、編成5枚の属性と同じです。</li>
@@ -427,14 +427,14 @@ function renderTop(){renderPick();const r=calc();$('score').textContent=fmt(r.sc
  const s=r.score||1;$('bar').innerHTML=[[r.total,'var(--sky)'],[r.notes,'#fff'],[r.skill,'var(--accent)']].map(([v,c])=>`<i style="width:${v/s*100}%;background:${c}"></i>`).join('');
  const lo=r.total+r.notes,hi=lo+skillSum('all');$('range').textContent=st.cards.length?`スキルの幅：1人も発動しない ${fmt(lo)} 〜 5人とも発動 ${fmt(hi)}`:'';
  const w=[];if(st.cards.length>MAXC)w.push(`編成は5枚です（いま${st.cards.length}枚）。`);
- if(st.cards.some(c=>!c.slot))w.push('枠の属性が未設定のカードがあります（属性ボーナスなしで計算）。');
+ if(st.cards.some(c=>!c.slot))w.push('ポジションが未設定のカードがあります（ポジションのボーナスなしで計算）。');
  if(st.cards.some(c=>c.unsure))w.push('黄色い枠は読み取りの自信が低い項目です。');
  $('warn').textContent=w.join(' ');$('cnt').textContent=st.cards.length?`${st.cards.length}／5枚`:'';renderRev();renderRooms()}
 function card(c,i){const ss=c.st||attrOf(c),sb=slotBonus(c),mb=memBonus(c);
  const at=attrOf(c),bc=c.slot==='SUP'?'#1fa463':c.slot?COL[c.slot]:'';
  return`<div class="c" data-id="${c.id}"${bc?` style="border-color:${bc}"`:''}><div class="grip" data-grip title="ドラッグで並び替え" aria-label="ドラッグで並び替え" style="background:${COL[at]};color:${at==='Pf'?'#2a2100':'#fff'}">⋮⋮ ${i+1}</div><div class="th">${c.thumb?`<img src="${c.thumb}" alt="">`:''}</div><div class="h"><input data-f="name" value="${esc(c.name)}" placeholder="カード${i+1}" aria-label="カード名"><button class="del" data-a="del" type="button" aria-label="削除">×</button></div>
 <div class="st">${CS.map(k=>`<label><span style="background:${COL[k]};${k==='Pf'?'color:#3a3000':''}">${k}</span><input data-f="${k}" inputmode="numeric" value="${c[k]?fmt(c[k]):''}" class="${c.unsure&&!c[k]?'low':''}"></label>`).join('')}</div>
-<div class="sk"><label>枠<select data-f="slot" class="${c.slot?'':'low'}"><option value=""${!c.slot?' selected':''}>未設定</option>${CS.map(k=>`<option value="${k}"${c.slot===k?' selected':''}>${k}枠</option>`).join('')}<option value="SUP"${c.slot==='SUP'?' selected':''}>SUPPORT</option></select></label><label>ライブスキル<span style="display:flex;gap:4px"><select data-f="st" style="max-width:5em" class="${c.unsure?'low':''}">${CS.map(k=>`<option${k===ss?' selected':''}>${k}</option>`).join('')}</select><select data-f="lv" class="${c.unsure?'low':''}">${LV.map(([v,t])=>`<option value="${v}"${v===c.lv?' selected':''}>${t}</option>`).join('')}</select></span></label><label class="chk"><input type="checkbox" data-f="mem"${c.mem?' checked':''}>メンバー</label></div>
+<div class="sk"><label>ポジション<select data-f="slot" class="${c.slot?'':'low'}"><option value=""${!c.slot?' selected':''}>未設定</option>${CS.map(k=>`<option value="${k}"${c.slot===k?' selected':''}>${PN[k]}</option>`).join('')}<option value="SUP"${c.slot==='SUP'?' selected':''}>サポート</option></select></label><label>ライブスキル<span style="display:flex;gap:4px"><select data-f="st" style="max-width:5em" class="${c.unsure?'low':''}">${CS.map(k=>`<option${k===ss?' selected':''}>${k}</option>`).join('')}</select><select data-f="lv" class="${c.unsure?'low':''}">${LV.map(([v,t])=>`<option value="${v}"${v===c.lv?' selected':''}>${t}</option>`).join('')}</select></span></label><label class="chk"><input type="checkbox" data-f="mem"${c.mem?' checked':''}>メンバー</label></div>
 <div class="sk drs"><label>ドロップスキル<select data-f="dr">${DR.map(([v,t])=>`<option value="${v}"${v===(c.dr||'none')?' selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="res"><span>総合値 <b>${fmt(tot(c))}</b></span>${sb?`<span>属性ボーナス <b>＋${fmt(sb)}</b></span>`:''}${mb?`<span>メンバー <b>＋${fmt(mb)}</b></span>`:''}<span>ノーツ <b>${fmt(notesVal(c,st.notes))}</b></span><span>スキル <b>${fmt(skillVal(c))}</b></span></div></div>`}
 function bestSlots(){const n=st.cards.length,slots=st.cards.map(c=>c.slot);if(n<2||slots.every(x=>!x||x==='SUP'))return null;
@@ -443,9 +443,9 @@ function bestSlots(){const n=st.cards.length,slots=st.cards.map(c=>c.slot);if(n<
  perm([...Array(n).keys()],0,0);return bp?{gain:best-cur,order:bp}:null}
 function moveCards(order){const slots=st.cards.map(c=>c.slot);st.cards=order.map(i=>st.cards[i]);st.cards.forEach((c,i)=>c.slot=slots[i]);render()}
 function renderSuggest(){const el=$('suggest');if(!el)return;const b=bestSlots();if(!b){el.innerHTML='';return}
- const sl=st.cards.map(c=>c.slot);el.innerHTML=`<div class="sug"><b>枠の入れ替えで総合力 ＋${fmt(b.gain)}</b><span>${b.order.map((ci,i)=>b.order[i]!==i?`${esc(st.cards[ci].name||'カード'+(ci+1))}→${sl[i]==='SUP'?'SUPPORT':sl[i]?sl[i]+'枠':'未設定'}`:'').filter(Boolean).join('、')}</span><button type="button" id="sugGo">入れ替える</button></div>`;
+ const sl=st.cards.map(c=>c.slot);el.innerHTML=`<div class="sug"><b>ポジションの入れ替えで総合力 ＋${fmt(b.gain)}</b><span>${b.order.map((ci,i)=>b.order[i]!==i?`${esc(st.cards[ci].name||'カード'+(ci+1))}→${sl[i]?PN[sl[i]]+'ポジション':'未設定'}`:'').filter(Boolean).join('、')}</span><button type="button" id="sugGo">入れ替える</button></div>`;
  $('sugGo').onclick=()=>{moveCards(b.order);$('msg').textContent='カードを入れ替えました'}}
-function render(){$('list').innerHTML=st.cards.length?st.cards.map(card).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、ステータスとライブスキルを読み取って追加します（5枚まで）。<br>手入力でも追加できます。枠の属性は編成画面に合わせて選んでください。</div>';renderSuggest();renderTop();save()}
+function render(){$('list').innerHTML=st.cards.length?st.cards.map(card).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、ステータスとライブスキルを読み取って追加します（5枚まで）。<br>手入力でも追加できます。ポジションは編成画面に合わせて選んでください。</div>';renderSuggest();renderTop();save()}
 (()=>{let drag=null;const list=$('list');
  list.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g)return;e.preventDefault();const el=g.closest('.c');drag={el,from:[...list.children].indexOf(el),over:null};el.classList.add('dragging');g.setPointerCapture(e.pointerId)});
  list.addEventListener('pointermove',e=>{if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest('#list .c');list.querySelectorAll('.c.over').forEach(x=>x.classList.remove('over'));if(c&&c!==drag.el){c.classList.add('over');drag.over=c}else drag.over=null});
@@ -465,7 +465,7 @@ $('skPick').addEventListener('click',e=>{const b=e.target.closest('button[data-f
 $('skRate').addEventListener('input',e=>{st.skRate=Math.min(100,num(e.target.value));renderTop();save()});
 $('clear').addEventListener('click',()=>{if(!st.cards.length)return;st.cards=[];render();$('msg').textContent='全部消しました'});
 $('copy').addEventListener('click',async()=>{const r=calc(),cl=s=>String(s).replace(/[\t\n]/g,' ');
- const rows=[['カード','枠','Da','Vo','Pf','スキル対象','ライブスキル','スキルボーナス','属性ボーナス','メンバーボーナス'],...st.cards.map((c,i)=>[c.name||'カード'+(i+1),c.slot==='SUP'?'SUPPORT':c.slot?c.slot+'枠':'',c.Da,c.Vo,c.Pf,c.st||attrOf(c),(LV.find(x=>x[0]===c.lv)||[])[1],skillVal(c),slotBonus(c),memBonus(c)]),[],['ノーツ数','Da '+st.notes.Da,'Vo '+st.notes.Vo,'Pf '+st.notes.Pf],['総合力',r.total],['ノーツボーナス',r.notes],['ライブスキル（'+$('skMode').selectedOptions[0].text+'）',Math.round(r.skill)],['予想スコア',Math.round(r.score)]];
+ const rows=[['カード','ポジション','Da','Vo','Pf','スキル対象','ライブスキル','スキルボーナス','属性ボーナス','メンバーボーナス'],...st.cards.map((c,i)=>[c.name||'カード'+(i+1),c.slot?PN[c.slot]+'ポジション':'',c.Da,c.Vo,c.Pf,c.st||attrOf(c),(LV.find(x=>x[0]===c.lv)||[])[1],skillVal(c),slotBonus(c),memBonus(c)]),[],['ノーツ数','Da '+st.notes.Da,'Vo '+st.notes.Vo,'Pf '+st.notes.Pf],['総合力',r.total],['ノーツボーナス',r.notes],['ライブスキル（'+$('skMode').selectedOptions[0].text+'）',Math.round(r.skill)],['予想スコア',Math.round(r.score)]];
  try{await navigator.clipboard.writeText(rows.map(x=>x.map(cl).join('\t')).join('\n'));$('msg').textContent='コピーしました'}catch(e){$('msg').textContent='コピーできませんでした'}});
 async function load(file){const bmp=await createImageBitmap(file),cv=$('cv');cv.width=bmp.width;cv.height=bmp.height;
  const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0);const d=x.getImageData(0,0,bmp.width,bmp.height).data;
@@ -512,6 +512,7 @@ $('how2').addEventListener('click',e=>{const b=e.target.closest('button[data-m]'
 /* rooms */
 const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12,3:14},4:{0:10,1:12,2:13,3:14,4:16}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const k=Math.max(...Object.keys(t).map(Number));return t[k]+(m-k)};
+const PN={Da:'ダンス',Vo:'ボーカル',Pf:'パフォーマンス',SUP:'サポート'};
 const TOTAL=20,FMAX=100,SPL=11;
 const holders=()=>st.cards.filter(c=>c.dr&&c.dr!=='none');
 function roomMul(R){const h=holders(),m={Da:[],Vo:[],Pf:[]};(R.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{m[attrOf(x)].push(DB[x.dr]||0)});return m}
