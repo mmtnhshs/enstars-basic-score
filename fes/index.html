@@ -2,8 +2,8 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>フェスプロデュース スコア計算</title>
 <meta name="google-site-verification" content="XENhZOXQKRA1co4hPOj--AJs4Uo_rP9VVB-b3aa-Na8" />
-<meta name="description" content="あんスタBasic（あんさんぶるスターズ！！Basic）のフェスプロデュース（通常・イベントコース）で獲得できるスコアを計算するツール。カード詳細画面のスクショからステータスとライブスキルを読み取り、属性ボーナス・メンバーボーナス込みの予想スコア、目標スコアに必要なノーツ数、レッスンごとのおすすめの部屋を出します。">
-<meta name="claude:search" content="あんスタBasicの通常・イベントのフェスプロデュースで獲得できるスコアを計算するツール。5人の編成のステータスとポジション、ライブスキルを入れると、総合力・ノーツボーナス・スキル発動の見込みから予想スコアを出す。目標スコアからのノーツ数逆算、部屋の色を自由に設定できる部屋えらび、レッスン室のミニトーク、特別レッスンにも対応。">
+<meta name="description" content="あんスタBasic（あんさんぶるスターズ！！Basic）のフェスプロデュース（通常・イベントコース）で獲得できるスコアを計算するツール。カード詳細画面のスクショから能力値とライブスキルを読み取り、タイプボーナス・メンバーボーナス込みの予想スコア、目標スコアに必要なノーツ数、レッスンごとのおすすめの部屋を出します。">
+<meta name="claude:search" content="あんスタBasicの通常・イベントのフェスプロデュースで獲得できるスコアを計算するツール。5人の編成の能力値とポジション、ライブスキルを入れると、総合力・ノーツボーナス・スキル発動の見込みから予想スコアを出す。目標スコアからのノーツ数逆算、部屋の色を自由に設定できるレッスン場所えらび、レッスン室のミニトーク、特別レッスンにも対応。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e2f6fc,#0a1e30);--card:light-dark(#fff,#13304a);--ink:light-dark(#0f3056,#e6f4fb);--sub:light-dark(#4a6f8c,#9fbfd6);--line:light-dark(#c4e2f0,#254866);--band:light-dark(#1650a1,#0e386d);--sky:#7ad9f5;--da:#ff2d55;--vo:#1e8af0;--pf:#ffd400;--accent:#ffd400}
@@ -104,7 +104,7 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .eff{font-size:13px;color:#cfe2ff;margin-top:10px}
 </style><section class="top" id="top"><div class="in">
 <style>.msw{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.msw a,.msw span{font-size:13px;font-weight:800;padding:5px 12px;border-radius:16px;text-decoration:none;border:2px solid rgba(255,255,255,.55);color:#fff}.msw span{background:#fff;color:#0f3056;border-color:#fff}.msw a:hover{background:rgba(255,255,255,.15)}footer.cr{text-align:center;color:var(--sub);font-size:13px;margin:28px 0 8px}footer.cr a{color:inherit;font-weight:800}</style><nav class="msw" aria-label="モード"><a href="../solo/">ソロプロデュース</a><span aria-current="page">通常・イベントコース</span></nav><h1>フェスプロデュース スコア計算</h1>
-<div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="true" type="button">スコアを計算</button><button role="tab" id="tR" aria-selected="false" type="button">ノーツ数を逆算</button><button role="tab" id="tP" aria-selected="false" type="button">部屋えらび</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="true" type="button">スコアを計算</button><button role="tab" id="tR" aria-selected="false" type="button">ノーツ数を逆算</button><button role="tab" id="tP" aria-selected="false" type="button">レッスン場所えらび</button></div>
 <div class="skm" id="skm"><label>ライブスキル<select id="skMode"><option value="ev">発動率で見込む（期待値）</option><option value="all">5人とも発動</option><option value="none">1人も発動しない</option><option value="pick">発動したカードを選ぶ</option></select></label><label class="rate">発動率（％）<input id="skRate" inputmode="numeric"></label><div class="skp" id="skPick"></div></div>
 <div class="fwd">
 <div class="lab" style="margin-top:10px">予想スコア</div>
@@ -131,16 +131,16 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <div class="pg"><span class="sl">FEVER中</span><div class="mods" id="mods"><button type="button" data-v="2" aria-pressed="false">×2</button><button type="button" data-v="3" aria-pressed="false">×3</button></div></div></div>
 <div class="undo"><button type="button" id="undo">↶ ひとつ前に戻る</button><span id="undoMsg"></span></div>
 <div class="rowc"><label class="lab spsel">スペシャルレッスン<select id="spRes"><option value="none">まだ／失敗</option><option value="s">少しアップ成功</option><option value="m">中アップ成功</option><option value="k">かなりアップ成功</option></select></label>
-<label class="lab spsel">部屋の色<select id="preset" aria-label="部屋の色をまとめて設定"><option value="">まとめて設定…</option><option value="solo">ソロと同じ部屋</option></select></label></div>
+<label class="lab spsel">レッスン場所のタイプ<select id="preset" aria-label="部屋の色をまとめて設定"><option value="">まとめて設定…</option><option value="solo">ソロと同じ部屋</option></select></label></div>
 <p class="fplan" id="fplan"></p>
 <p class="lab" id="mainAttrs" style="margin:4px 0 8px"></p>
 <div class="rooms" id="rooms"></div>
 
 </div>
 <div class="notes" id="notesBox">
-<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>Daノーツ</span></span><input id="nDa" inputmode="numeric" value="0"></label>
-<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>Voノーツ</span></span><input id="nVo" inputmode="numeric" value="0"></label>
-<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>Pfノーツ</span></span><input id="nPf" inputmode="numeric" value="0"></label>
+<label class="note da"><span class="nh"><i class="nt" style="background:var(--da)"></i><span>赤ノーツ</span></span><input id="nDa" inputmode="numeric" value="0"></label>
+<label class="note vo"><span class="nh"><i class="nt" style="background:var(--vo)"></i><span>青ノーツ</span></span><input id="nVo" inputmode="numeric" value="0"></label>
+<label class="note pf"><span class="nh"><i class="nt" style="background:var(--pf)"></i><span>黄ノーツ</span></span><input id="nPf" inputmode="numeric" value="0"></label>
 </div>
 <div class="warn" id="warn" role="status"></div>
 </div></section>
@@ -198,14 +198,14 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <div class="tools"><button id="copy" type="button">表としてコピー</button><button id="clear" type="button">全部消す</button></div>
 <details><summary>計算のしかた</summary>
 <ul class="how">
-<li><b>総合力</b>：5枚のDa・Vo・Pfの合計＋属性ボーナス＋メンバーボーナス。ダンス・ボーカル・パフォーマンスのポジションとカードの属性（一番高いステータス）が同じなら「その属性の値×0.5」（切り上げ）、ボーナスメンバーなら「そのカードの総合値×0.2」（切り上げ）が加わります。サポートポジションにはボーナスがありません。</li>
-<li><b>ノーツボーナス</b>：5枚それぞれ「属性の値×集めたその色のノーツ数×0.001」を切り上げて合計します（SUPPORTも含む）。</li>
+<li><b>総合力</b>：5枚のDa・Vo・Pfの合計＋タイプボーナス＋メンバーボーナス。ダンス・ボーカル・パフォーマンスのポジションとカードのタイプ（一番高い能力値）が同じなら「そのタイプの能力値×0.5」（切り上げ）、ボーナスメンバーなら「そのカードの総合値×0.2」（切り上げ）が加わります。サポートポジションにはボーナスがありません。</li>
+<li><b>ノーツボーナス</b>：5枚それぞれ「タイプの能力値×集めたその色のノーツ数×0.001」を切り上げて合計します（サポートも含む）。</li>
 <li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
-<li><b>部屋のドロップ</b>：部屋の人数とメイン属性の一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.7×サブ一致人数」を四捨五入した値です。部屋に出るキャラの属性は、編成5枚の属性と同じです。</li>
-<li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードが部屋にいると、そのカードの属性のノーツ（メインもサブも）に「切り上げ(通常値×倍率)」が足されます。倍率は少しアップ15%、アップ30%、かなりアップ60%（レアリティで違いはありません）。サブの通常値は四捨五入してからかけます。2人いるときやスペシャルレッスンのかなり（10%）は、それぞれ別に切り上げて足します。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。部屋えらびでは、そのカードがいる部屋のボタンを押してください。</li>
+<li><b>部屋のドロップ</b>：部屋の人数とメインタイプの一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.7×サブ一致人数」を四捨五入した値です。部屋に出るキャラのタイプは、編成5枚のタイプと同じです。</li>
+<li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードが部屋にいると、そのカードのタイプのノーツ（メインもサブも）に「切り上げ(通常値×倍率)」が足されます。倍率は少しアップ15%、アップ30%、かなりアップ60%（レアリティで違いはありません）。サブの通常値は四捨五入してからかけます。2人いるときやスペシャルレッスンのかなり（10%）は、それぞれ別に切り上げて足します。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。レッスン場所えらびでは、そのカードがいる部屋のボタンを押してください。</li>
 <li><b>スペシャルレッスン</b>（あと11のレッスンのあと。残りレッスン数は減りません）：成功するとあと10のレッスンから、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツに切り上げ(通常値×10%)を足す、とゲージ＋1。失敗してもゲージは増えません。</li>
 <li><b>FEVER</b>：1レッスンで「9−人数」（無人は0、予習した部屋は×2）。100で突入して5レッスン続き、ノーツが×2か×3になります。最後のレッスンで100を超えると、次の周はFEVERから始まります。</li>
-<li><b>シェアスペース</b>：会話イベントが必ず起き、3択でFEVER＋10、ノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。サイトではノーツの色ごとにボタンを分けています。このノーツには予習やFEVERの倍率はかかりません（FEVER中も10個のまま）。FEVER以外の答えではゲージは増えません。</li><li><b>アピールトーク・ミニトーク</b>：4つの部屋でレッスンしたあと、「会話は起きた？」の枠が出ます。アピールトーク（3択：アピールスター・ノーツ・ステータスピース）やミニトーク（2択：FEVERかノーツ）でもらったものを押すと、ゲージやノーツに足します。ノーツはすべて10個、ミニトークのFEVERは＋10として計算しています。何もなければ「何も起きなかった」か、そのまま次の部屋を選んでください。</li><li><b>おすすめの部屋</b>：「ノーツで増えるスコア＋FEVERゲージの価値」で決めています（ゲージ1あたり、その回の一番いい部屋のノーツ価値×0.075。シェアスペースは5つの答えのうち一番いいもので比べます）。部屋の色はイベントやコースに合わせて部屋ごとに変えられます。</li><li><b>予習</b>：「無人で入る」を押すと、次のレッスンでその部屋に予習（ノーツもゲージも×2）がつきます。</li><li><b>自動で進む</b>：部屋えらびで部屋や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、部屋の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
+<li><b>レスティングルーム</b>：会話イベントが必ず起き、3択でFEVER＋10、ノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。サイトではノーツの色ごとにボタンを分けています。このノーツには予習やFEVERの倍率はかかりません（FEVER中も10個のまま）。FEVER以外の答えではゲージは増えません。</li><li><b>アピールトーク・ミニトーク</b>：4つの部屋でレッスンしたあと、「会話は起きた？」の枠が出ます。アピールトーク（3択：アピールスター・ノーツ・ステータスピース）やミニトーク（2択：FEVERかノーツ）でもらったものを押すと、ゲージやノーツに足します。ノーツはすべて10個、ミニトークのFEVERは＋10として計算しています。何もなければ「何も起きなかった」か、そのまま次の部屋を選んでください。</li><li><b>おすすめの部屋</b>：「ノーツで増えるスコア＋FEVERゲージの価値」で決めています（ゲージ1あたり、その回の一番いい部屋のノーツ価値×0.075。レスティングルームは5つの答えのうち一番いいもので比べます）。部屋の色はイベントやコースに合わせて部屋ごとに変えられます。</li><li><b>予習</b>：「無人で入る」を押すと、次のレッスンでその部屋に予習（ノーツもゲージも×2）がつきます。</li><li><b>自動で進む</b>：レッスン場所えらびで部屋や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、部屋の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
 </ul>
 <p class="src">参考：あんスタBasic フェスプロデュース 検証まとめ。スコアは予想値です。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
 </details>
@@ -436,16 +436,16 @@ function card(c,i){const ss=c.st||attrOf(c),sb=slotBonus(c),mb=memBonus(c);
 <div class="st">${CS.map(k=>`<label><span style="background:${COL[k]};${k==='Pf'?'color:#3a3000':''}">${k}</span><input data-f="${k}" inputmode="numeric" value="${c[k]?fmt(c[k]):''}" class="${c.unsure&&!c[k]?'low':''}"></label>`).join('')}</div>
 <div class="sk"><label>ポジション<select data-f="slot" class="${c.slot?'':'low'}"><option value=""${!c.slot?' selected':''}>未設定</option>${CS.map(k=>`<option value="${k}"${c.slot===k?' selected':''}>${PN[k]}</option>`).join('')}<option value="SUP"${c.slot==='SUP'?' selected':''}>サポート</option></select></label><label>ライブスキル<span style="display:flex;gap:4px"><select data-f="st" style="max-width:5em" class="${c.unsure?'low':''}">${CS.map(k=>`<option${k===ss?' selected':''}>${k}</option>`).join('')}</select><select data-f="lv" class="${c.unsure?'low':''}">${LV.map(([v,t])=>`<option value="${v}"${v===c.lv?' selected':''}>${t}</option>`).join('')}</select></span></label><label class="chk"><input type="checkbox" data-f="mem"${c.mem?' checked':''}>メンバー</label></div>
 <div class="sk drs"><label>ドロップスキル<select data-f="dr">${DR.map(([v,t])=>`<option value="${v}"${v===(c.dr||'none')?' selected':''}>${t}</option>`).join('')}</select></label></div>
-<div class="res"><span>総合値 <b>${fmt(tot(c))}</b></span>${sb?`<span>属性ボーナス <b>＋${fmt(sb)}</b></span>`:''}${mb?`<span>メンバー <b>＋${fmt(mb)}</b></span>`:''}<span>ノーツ <b>${fmt(notesVal(c,st.notes))}</b></span><span>スキル <b>${fmt(skillVal(c))}</b></span></div></div>`}
+<div class="res"><span>総合値 <b>${fmt(tot(c))}</b></span>${sb?`<span>タイプボーナス <b>＋${fmt(sb)}</b></span>`:''}${mb?`<span>メンバー <b>＋${fmt(mb)}</b></span>`:''}<span>ノーツ <b>${fmt(notesVal(c,st.notes))}</b></span><span>スキル <b>${fmt(skillVal(c))}</b></span></div></div>`}
 function bestSlots(){const n=st.cards.length,slots=st.cards.map(c=>c.slot);if(n<2||slots.every(x=>!x||x==='SUP'))return null;
  const val=(c,sl)=>sl&&sl!=='SUP'&&sl===attrOf(c)?Math.ceil(c[sl]/2):0,cur=st.cards.reduce((a,c,i)=>a+val(c,slots[i]),0);let best=cur,bp=null;
  const perm=(arr,k,acc)=>{if(k===n){if(acc>best){best=acc;bp=arr.slice()}return}for(let i=k;i<n;i++){[arr[k],arr[i]]=[arr[i],arr[k]];perm(arr,k+1,acc+val(st.cards[arr[k]],slots[k]));[arr[k],arr[i]]=[arr[i],arr[k]]}};
  perm([...Array(n).keys()],0,0);return bp?{gain:best-cur,order:bp}:null}
 function moveCards(order){const slots=st.cards.map(c=>c.slot);st.cards=order.map(i=>st.cards[i]);st.cards.forEach((c,i)=>c.slot=slots[i]);render()}
 function renderSuggest(){const el=$('suggest');if(!el)return;const b=bestSlots();if(!b){el.innerHTML='';return}
- const sl=st.cards.map(c=>c.slot);el.innerHTML=`<div class="sug"><b>ポジションの入れ替えで総合力 ＋${fmt(b.gain)}</b><span>${b.order.map((ci,i)=>b.order[i]!==i?`${esc(st.cards[ci].name||'カード'+(ci+1))}→${sl[i]?PN[sl[i]]+'ポジション':'未設定'}`:'').filter(Boolean).join('、')}</span><button type="button" id="sugGo">入れ替える</button></div>`;
+ const sl=st.cards.map(c=>c.slot);el.innerHTML=`<div class="sug"><b>ポジションの入れ替えで総合力 ＋${fmt(b.gain)}</b><span>${b.order.map((ci,i)=>b.order[i]!==i?`${esc(st.cards[ci].name||'カード'+(ci+1))}→${sl[i]?`<b style="color:${PC[sl[i]]}">${PN[sl[i]]}ポジション</b>`:'未設定'}`:'').filter(Boolean).join('、')}</span><button type="button" id="sugGo">入れ替える</button></div>`;
  $('sugGo').onclick=()=>{moveCards(b.order);$('msg').textContent='カードを入れ替えました'}}
-function render(){$('list').innerHTML=st.cards.length?st.cards.map(card).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、ステータスとライブスキルを読み取って追加します（5枚まで）。<br>手入力でも追加できます。ポジションは編成画面に合わせて選んでください。</div>';renderSuggest();renderTop();save()}
+function render(){$('list').innerHTML=st.cards.length?st.cards.map(card).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、能力値とライブスキルを読み取って追加します（5枚まで）。<br>手入力でも追加できます。ポジションは編成画面に合わせて選んでください。</div>';renderSuggest();renderTop();save()}
 (()=>{let drag=null;const list=$('list');
  list.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip]');if(!g)return;e.preventDefault();const el=g.closest('.c');drag={el,from:[...list.children].indexOf(el),over:null};el.classList.add('dragging');g.setPointerCapture(e.pointerId)});
  list.addEventListener('pointermove',e=>{if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest('#list .c');list.querySelectorAll('.c.over').forEach(x=>x.classList.remove('over'));if(c&&c!==drag.el){c.classList.add('over');drag.over=c}else drag.over=null});
@@ -465,7 +465,7 @@ $('skPick').addEventListener('click',e=>{const b=e.target.closest('button[data-f
 $('skRate').addEventListener('input',e=>{st.skRate=Math.min(100,num(e.target.value));renderTop();save()});
 $('clear').addEventListener('click',()=>{if(!st.cards.length)return;st.cards=[];render();$('msg').textContent='全部消しました'});
 $('copy').addEventListener('click',async()=>{const r=calc(),cl=s=>String(s).replace(/[\t\n]/g,' ');
- const rows=[['カード','ポジション','Da','Vo','Pf','スキル対象','ライブスキル','スキルボーナス','属性ボーナス','メンバーボーナス'],...st.cards.map((c,i)=>[c.name||'カード'+(i+1),c.slot?PN[c.slot]+'ポジション':'',c.Da,c.Vo,c.Pf,c.st||attrOf(c),(LV.find(x=>x[0]===c.lv)||[])[1],skillVal(c),slotBonus(c),memBonus(c)]),[],['ノーツ数','Da '+st.notes.Da,'Vo '+st.notes.Vo,'Pf '+st.notes.Pf],['総合力',r.total],['ノーツボーナス',r.notes],['ライブスキル（'+$('skMode').selectedOptions[0].text+'）',Math.round(r.skill)],['予想スコア',Math.round(r.score)]];
+ const rows=[['カード','ポジション','Da','Vo','Pf','スキル対象','ライブスキル','スキルボーナス','タイプボーナス','メンバーボーナス'],...st.cards.map((c,i)=>[c.name||'カード'+(i+1),c.slot?PN[c.slot]+'ポジション':'',c.Da,c.Vo,c.Pf,c.st||attrOf(c),(LV.find(x=>x[0]===c.lv)||[])[1],skillVal(c),slotBonus(c),memBonus(c)]),[],['ノーツ数','赤 '+st.notes.Da,'青 '+st.notes.Vo,'黄 '+st.notes.Pf],['総合力',r.total],['ノーツボーナス',r.notes],['ライブスキル（'+$('skMode').selectedOptions[0].text+'）',Math.round(r.skill)],['予想スコア',Math.round(r.score)]];
  try{await navigator.clipboard.writeText(rows.map(x=>x.map(cl).join('\t')).join('\n'));$('msg').textContent='コピーしました'}catch(e){$('msg').textContent='コピーできませんでした'}});
 async function load(file){const bmp=await createImageBitmap(file),cv=$('cv');cv.width=bmp.width;cv.height=bmp.height;
  const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0);const d=x.getImageData(0,0,bmp.width,bmp.height).data;
@@ -512,7 +512,7 @@ $('how2').addEventListener('click',e=>{const b=e.target.closest('button[data-m]'
 /* rooms */
 const MEAS2={1:{0:8,1:10},2:{0:9,1:10,2:12},3:{0:10,1:11,2:12,3:14},4:{0:10,1:12,2:13,3:14,4:16}};
 const main2=(n,m)=>{const t=MEAS2[n];if(!t)return Math.round(8*(1+.1*(n-1))+1.5*m);if(t[m]!=null)return t[m];const k=Math.max(...Object.keys(t).map(Number));return t[k]+(m-k)};
-const PN={Da:'ダンス',Vo:'ボーカル',Pf:'パフォーマンス',SUP:'サポート'};
+const PN={Da:'Da.',Vo:'Vo.',Pf:'Pf.',SUP:'サポート'},PC={Da:'#e0245e',Vo:'#1a73e8',Pf:'#b08600',SUP:'#1fa463'},NC={Da:'赤',Vo:'青',Pf:'黄'};
 const TOTAL=20,FMAX=100,SPL=11;
 const holders=()=>st.cards.filter(c=>c.dr&&c.dr!=='none');
 function roomMul(R){const h=holders(),m={Da:[],Vo:[],Pf:[]};(R.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{m[attrOf(x)].push(DB[x.dr]||0)});return m}
@@ -531,7 +531,7 @@ function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever
  const ma={Da:0,Vo:0,Pf:0};st.cards.forEach(c=>ma[attrOf(c)]++);const ra={Da:0,Vo:0,Pf:0};st.rooms.forEach(R=>CS.forEach(k=>ra[k]+=R[k]));
  const over=CS.filter(k=>ra[k]>ma[k]);
  $('mainAttrs').textContent=st.cards.length?`編成：Da ${ma.Da}・Vo ${ma.Vo}・Pf ${ma.Pf}`+(over.length?`（${over.join('・')}が多すぎます）`:''):'';
- if(L>TOTAL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>この周は終わり</b><p class="rdrop">Da ${st.notes.Da}・Vo ${st.notes.Vo}・Pf ${st.notes.Pf}<br>${st.fever>1?`次の周：FEVER あと${st.fl}回`:`次の周：ゲージ ${st.gauge}`}</p><button type="button" class="go" data-act="next">次の周へ（ノーツを0に戻す）</button></div>`;const xe=extraHtml();if(xe)$('rooms').insertAdjacentHTML('afterbegin',xe);return}
+ if(L>TOTAL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>この周は終わり</b><p class="rdrop">赤 ${st.notes.Da}・青 ${st.notes.Vo}・黄 ${st.notes.Pf}<br>${st.fever>1?`次の周：FEVER あと${st.fl}回`:`次の周：ゲージ ${st.gauge}`}</p><button type="button" class="go" data-act="next">次の周へ（ノーツを0に戻す）</button></div>`;const xe=extraHtml();if(xe)$('rooms').insertAdjacentHTML('afterbegin',xe);return}
  if(L===SPL&&!st.spDone){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>スペシャルレッスン</b><label class="lab spsel2">結果<select id="spRes2">${[['none','失敗'],['s','少しアップ成功'],['m','中アップ成功'],['k','かなりアップ成功']].map(([v,t])=>`<option value="${v}"${st.sp===v?' selected':''}>${t}</option>`).join('')}</select></label><button type="button" class="go" data-act="sp">スペシャルレッスンを終えて次へ</button></div>`;const xs=extraHtml();if(xs)$('rooms').insertAdjacentHTML('afterbegin',xs);return}
  const res=st.rooms.map(R=>{const d=drops(R,R,L);if(!d)return{R,d:null};const v=noteValue(d,R);return{R,d,v}});
  const bestV=Math.max(0,...res.filter(r=>r.d).map(r=>r.v)),w=inF?0:.075*bestV;
@@ -545,9 +545,9 @@ function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever
 <div class="tags"><span class="tag" ${tg(R.main)}>メイン${R.main}</span>${R.sub?`<span class="tag" ${tg(R.sub)}>サブ${R.sub}</span>`:'<span class="tag" style="background:rgba(0,0,0,.25)">サブなし</span>'}${R.prev?'<span class="tag pv">予習×2</span>':''}</div>
 <div class="cfg"><label><small>メイン</small><select data-c="main" aria-label="メインの色">${CS.map(k=>`<option value="${k}"${R.main===k?' selected':''}>${k}</option>`).join('')}</select></label><label><small>サブ</small><select data-c="sub" aria-label="サブの色"><option value=""${!R.sub?' selected':''}>なし</option>${CS.filter(k=>k!==R.main).map(k=>`<option value="${k}"${R.sub===k?' selected':''}>${k}</option>`).join('')}</select></label></div>
 <div class="ppl">${CS.map(k=>`<div class="stp" style="border-color:${COL[k]}"><span class="sl">${k}</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><span class="cnt"><b>${R[k]}</b><small>人</small></span><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
-<div class="rdrop">${d?`<div class="dn"><span>${R.main} <b>${d.main}</b></span>${R.sub?`<span>${R.sub} <b>${d.sub}</b></span>`:''}${inF?'':`<span>ゲージ <b>＋${d.gain}</b></span>`}</div>${!inF&&g2(d.gain)>=FMAX?'<span class="gs ok">FEVER突入</span>':''}${st.cards.length?`<div class="g">＋${fmt(v)}</div>`:''}`:''}</div>
+<div class="rdrop">${d?`<div class="dn"><span>${NC[R.main]} <b>${d.main}</b></span>${R.sub?`<span>${NC[R.sub]} <b>${d.sub}</b></span>`:''}${inF?'':`<span>ゲージ <b>＋${d.gain}</b></span>`}</div>${!inF&&g2(d.gain)>=FMAX?'<span class="gs ok">FEVER突入</span>':''}${st.cards.length?`<div class="g">＋${fmt(v)}</div>`:''}`:''}</div>
 ${dhHtml(R)}<button type="button" class="go" data-go>${d?'レッスン':'無人で入る'}</button></div>`).join('')+
- `<div class="rm lr${top===lr?' best':''}"><div class="rmh"><b>シェアスペース</b>${top===lr?'<span class="badge">おすすめ</span>':''}</div>${top===lr?`<p class="ssn">${ssBest.k==='fever'?`FEVERの答えが出ればゲージ＋10`:`${ssBest.t.replace('ノーツ','')}色のノーツを貰えれば＋${fmt(ssBest.v)}点`}</p>`:''}
+ `<div class="rm lr${top===lr?' best':''}"><div class="rmh"><b>レスティングルーム</b>${top===lr?'<span class="badge">おすすめ</span>':''}</div>${top===lr?`<p class="ssn">${ssBest.k==='fever'?`FEVERの答えが出ればゲージ＋10`:`${ssBest.t.replace('ノーツ','')}色のノーツを貰えれば＋${fmt(ssBest.v)}点`}</p>`:''}
 <div class="ssg">${ss.map(o=>`<button type="button" class="go" data-ss="${o.k}"><span>${o.t}</span>${o.k==='piece'?'':`<small>${o.k==='fever'?(inF?'＋0':`ゲージ＋10${g2(10)>=FMAX?'（FEVER突入）':''}`):`＋${fmt(o.v)}点`}</small>`}</button>`).join('')}</div></div>`;const xh=extraHtml();if(xh)$('rooms').insertAdjacentHTML('afterbegin',xh)}
 function extraHtml(){const p=st.pend;if(!p||p.L!==st.lesson-1)return'';const C=['赤','青','黄'];
  return`<div class="rm xtra" id="xtra"><div class="rmh"><b>${esc(p.room)}で会話は起きた？</b><span class="tag" style="background:rgba(0,0,0,.25)">あと${TOTAL+1-p.L}</span></div>
@@ -568,7 +568,7 @@ function goRoom(R){const L=st.lesson,d=drops(R,R,L),tag=`あと${TOTAL+1-L}`;
  if(!d){st.pend=null;snap(`${tag}：${roomLabel(R)}（無人・予習）`);nextLesson(0,R);return}
  snap(`${tag}：${roomLabel(R)}（${d.n}人）${R.main}+${d.main}${R.sub?' '+R.sub+'+'+d.sub:''}`);
  st.notes[R.main]+=d.main;if(R.sub)st.notes[R.sub]+=d.sub;st.pend={L,room:roomLabel(R)};nextLesson(d.gain)}
-function goSS(k){st.pend=null;const L=st.lesson,o=SS.find(x=>x[0]===k);snap(`あと${TOTAL+1-L}：シェアスペース（${o[1]}）`);let gain=0;
+function goSS(k){st.pend=null;const L=st.lesson,o=SS.find(x=>x[0]===k);snap(`あと${TOTAL+1-L}：レスティングルーム（${o[1]}）`);let gain=0;
  if(k==='fever')gain=10;else if(k!=='piece')st.notes[k]+=10;nextLesson(gain)}
 $('rooms').addEventListener('click',e=>{const hb=e.target.closest('button[data-h]');if(hb){const id=+hb.dataset.h,R=st.rooms.find(r=>r.id===hb.closest('.rm').dataset.r),on=(R.dh||[]).includes(id);st.rooms.forEach(r=>r.dh=(r.dh||[]).filter(x=>x!==id));if(!on)R.dh.push(id);renderRooms();save();return}
  const go=e.target.closest('button[data-go]');if(go){goRoom(st.rooms.find(r=>r.id===go.closest('.rm').dataset.r));return}
