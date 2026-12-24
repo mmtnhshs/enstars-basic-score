@@ -114,6 +114,15 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 .rooms .rm[data-r] .go{min-height:40px;font-size:13px;padding:0 2px}
 .rooms .rm[data-r] .dh{gap:4px}.rooms .rm[data-r] .dh button{font-size:11px;padding:2px 6px;min-height:28px}
 .rooms .rm[data-r] .rmh{flex-wrap:nowrap;min-width:0}.rooms .rm[data-r] .rmh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block}
+.tDa{color:#ff7a9c}.tVo{color:#7cc4ff}.tPf{color:#ffe066}
+.tags{gap:10px!important;font-size:12px;font-weight:800;color:#cfe2ff}.tags b{margin-left:3px}.tags .tag.pv{font-size:11px}
+.kv{margin-left:10px}.warnx{margin-left:10px;color:#ffe066}
+.rm .go{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.rm.best .go[data-go]{background:var(--accent);color:#2a2100;border-color:var(--accent)}
+.rm.spbox .go,.rm.wide .go{background:#fff;color:#0f3056;border-color:#fff}
+.ssg .go,.xb .go{background:transparent!important;color:#fff!important;border:2px solid rgba(255,255,255,.45)!important;box-shadow:none!important}
+.ssg .go[data-ss=Da],.xb .go[data-ss=Da]{color:#ff7a9c!important}.ssg .go[data-ss=Vo],.xb .go[data-ss=Vo]{color:#7cc4ff!important}.ssg .go[data-ss=Pf],.xb .go[data-ss=Pf]{color:#ffe066!important}
+details.how2{margin-top:6px}details.how2 summary{cursor:pointer;font-weight:800;font-size:13px}
 </style><nav class="msw" aria-label="モード"><span aria-current="page">ソロプロデュース</span><a href="../fes/">通常・イベントコース</a></nav><h1>ソロプロデュース スコア計算</h1>
 <div class="tabs" role="tablist"><button role="tab" id="tF" aria-selected="true" type="button">スコアを計算</button><button role="tab" id="tR" aria-selected="false" type="button">ノーツ数を逆算</button><button role="tab" id="tP" aria-selected="false" type="button">部屋えらび</button></div>
 <div class="fwd">
@@ -369,7 +378,7 @@ function card(c,i){const sv=skillVal(c),nv=notesVal(c,st.notes),tot=c.Da+c.Vo+c.
 <div class="sk drs"><label>ドロップスキル（ノーツ取得）<select data-f="dr">${DR.map(([v,t])=>`<option value="${v}"${v===(c.dr||'none')?' selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="res"><span>総合値 <b>${fmt(tot)}</b></span><span>ノーツ <b>${fmt(nv)}</b></span><span>スキル <b>${fmt(sv)}</b>${c.main?'':'（SUBでは発動しない）'}</span></div></div>`}
 function render(){pickMain();const order=st.cards.slice().sort((a,b)=>(b.main-a.main)||0);
- $('list').innerHTML=order.length?order.map((c)=>card(c,st.cards.indexOf(c))).join(''):'<div class="empty">カード詳細画面のスクショを選ぶと、能力値とライブスキルを読み取って追加します。<br>手入力でも追加できます。</div>';
+ $('list').innerHTML=order.length?order.map((c)=>card(c,st.cards.indexOf(c))).join(''):'<div class="empty">スクショか手入力でカードを追加してください</div>';
  renderTop();renderEV();save()}
 const byId=id=>st.cards.find(c=>c.id===id);
 $('list').addEventListener('change',e=>{const t=e.target,row=t.closest('.c');if(!row)return;const c=byId(+row.dataset.id),f=t.dataset.f;if(!c||!f)return;
@@ -478,8 +487,9 @@ function renderEV(){const box=$('evbox');const e=st.cards.length>=5?evBest():nul
  const tag=r=>[r===e.best?'平均最大':'',r===e.luckBest?'最高最大':'',r===e.skillBest?'スキル最大':''].filter(Boolean).map(t=>`<span class="tg">${t}</span>`).join('');
  const lp=e.luckBest.plan;
  box.innerHTML=`<b>MAINのタイプごとのスコア見込み</b><table><thead><tr><th>MAINのタイプ</th><th>スキル</th><th>平均（期待値）</th><th>運が最高のとき</th></tr></thead><tbody>${rows.map(r=>`<tr class="${[r.d,r.v,r.p].join(',')===ck?'cur':''}"><td>Da${r.d}・Vo${r.v}・Pf${r.p}${tag(r)}</td><td>${fmt(r.skill)}</td><td>${fmt(Math.round(r.ev))}</td><td>${fmt(Math.round(r.lmax))}</td></tr>`).join('')}</tbody></table>
-<p class="note"><strong>平均（期待値）</strong>：キャラがランダムに部屋へ入る20レッスンを1,500回試した平均です。毎回その時点で一番伸びる部屋を選び、「あと6」までにFEVERに入るように動いた場合で、FEVERは×2と×3を半々で計算しています。何回も遊んだときのならしたスコアの目安です。</p>
-<p class="note"><strong>運が最高のとき</strong>：毎回、一番良い組み合わせでキャラが部屋に来て、FEVERも5回全部×3だった場合の上限です。FEVER前の15回は${['1人','2人','3人','4人'].map((t,i)=>lp[i]?t+'部屋'+lp[i]+'回':'').filter(Boolean).join('・')}でゲージ100ちょうどに届く計算です（${e.luckBest===e.best?'平均最大と同じ編成':'平均最大とは別の編成'}）。ハイスコアを狙うときの目安です。</p>
+<details class="how2"><summary>計算のしかた</summary><p class="note"><strong>平均（期待値）</strong>：キャラがランダムに部屋へ入る20レッスンを1,500回試した平均です。毎回その時点で一番伸びる部屋を選び、「あと6」までにFEVERに入るように動いた場合で、FEVERは×2と×3を半々で計算しています。何回も遊んだときのならしたスコアの目安です。</p>
+<p class="note"><strong>運が最高のとき</strong>：毎回、一番良い組み合わせでキャラが部屋に来て、FEVERも5回全部×3だった場合の上限です。FEVER前の15回は${['1人','2人','3人','4人'].map((t,i)=>lp[i]?t+'部屋'+lp[i]+'回':'').filter(Boolean).join('、')}でゲージ100ちょうどに届く計算です（${e.luckBest===e.best?'平均最大と同じ編成':'平均最大とは別の編成'}）。ハイスコアを狙うときの目安です。</p>
+</details>
 <p class="note">平均最大とスキル最大の差は約${fmt(Math.round(e.best.ev-e.skillBest.ev))}点。黄色の行がいまのMAINです。</p>`}
 function renderRooms(){if(st.mode!=='room')return;const COLS={Da:'var(--da)',Vo:'var(--vo)',Pf:'var(--pf)'},base=calc().score,L=st.lesson;
  document.querySelectorAll('#mods button').forEach(b=>b.setAttribute('aria-pressed',String(st.fever)===b.dataset.v));
@@ -487,17 +497,17 @@ function renderRooms(){if(st.mode!=='room')return;const COLS={Da:'var(--da)',Vo:
  const h=st.hist||[];$('undo').disabled=!h.length;$('undoMsg').textContent=h.length?`直前：${h[h.length-1].label}`:'';
  const mains=st.cards.filter(c=>c.main),ma={Da:0,Vo:0,Pf:0};mains.forEach(c=>ma[attrOf(c)]++);const ra={Da:0,Vo:0,Pf:0};ROOMS.forEach(R=>{for(const k in ra)ra[k]+=st.rooms[R.id][k]});
  const over=Object.keys(ra).filter(k=>ra[k]>ma[k]);
- $('mainAttrs').textContent=mains.length?`MAIN：Da ${ma.Da}・Vo ${ma.Vo}・Pf ${ma.Pf}`+(over.length?`（${over.join('・')}が多すぎます）`:''):'';
- if(L>TOTAL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm wide"><b>プロデュース終了</b><div class="rdrop">赤 ${st.notes.Da}・青 ${st.notes.Vo}・黄 ${st.notes.Pf}</div><button type="button" class="go" data-act="reset">最初から（ノーツ・ゲージを0に）</button></div>`;return}
+ $('mainAttrs').innerHTML=mains.length?`MAIN<span class="kv">Da ${ma.Da}</span><span class="kv">Vo ${ma.Vo}</span><span class="kv">Pf ${ma.Pf}</span>`+(over.length?`<span class="warnx">${over.join('、')}が多すぎます</span>`:''):'';
+ if(L>TOTAL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm wide"><b>プロデュース終了</b><div class="rdrop"><span class="kv">赤 ${st.notes.Da}</span><span class="kv">青 ${st.notes.Vo}</span><span class="kv">黄 ${st.notes.Pf}</span></div><button type="button" class="go" data-act="reset">最初から（ノーツ・ゲージを0に）</button></div>`;return}
  const res=ROOMS.map(R=>{const c=st.rooms[R.id],d=drops(R,c);if(!d)return{R,c,d,g:null};const nn={...st.notes};nn[R.main]+=d.main;if(R.sub)nn[R.sub]+=d.sub;const gain=inF?0:gaugeGain(d.n,c.prev);return{R,c,d,gain,g:calc(nn).score-base,v:calc(nn).score-base}});
  const pick=choose(res.filter(r=>r.d),st.gauge,L,inF),bestG=pick?pick.g:-1;
  const left=DEAD-L+1,need=Math.max(0,FMAX-st.gauge);
- $('fplan').textContent=inF?`FEVER中（あと${st.fl}回）`:left>0?`FEVERまでゲージあと${need}（あと6のレッスンまでに・1回${(need/left).toFixed(1)}）`:'FEVERの期限を過ぎています';
+ $('fplan').textContent=inF?`FEVER中 あと${st.fl}回`:left>0?`FEVERまで あと${need}`:'FEVERの期限を過ぎています';$('fplan').title=!inF&&left>0?`あと6のレッスンまでに、1回あたり${(need/left).toFixed(1)}`:'';
  const tg=(k,o)=>`style="background:${COLS[k]};${o?'opacity:.85;':''}${k==='Pf'?'color:#2a2100':''}"`;
  $('rooms').innerHTML=res.map(({R,c,d,g,gain})=>{const best=g!==null&&g===bestG&&st.cards.length,s=d&&!inF?gStatus(st.gauge,gain,L):null;return`<div class="rm${best?' best':''}" data-r="${R.id}" style="border-color:${COLS[R.main]}">${best?'<span class="badge">おすすめ</span>':''}<div class="rmh"><b title="${R.name}">${R.short||R.name}</b></div>
-<div class="tags"><span class="tag" ${tg(R.main)}>メイン${R.main}</span>${R.sub?`<span class="tag" ${tg(R.sub,1)}>サブ${R.sub}</span>`:'<span class="tag" style="background:rgba(0,0,0,.25)">サブなし</span>'}${c.prev?'<span class="tag pv">予習×2</span>':''}</div>
+<div class="tags"><span>メイン<b class="t${R.main}">${R.main}</b></span>${R.sub?`<span>サブ<b class="t${R.sub}">${R.sub}</b></span>`:'<span>サブなし</span>'}${c.prev?'<span class="tag pv">予習×2</span>':''}</div>
 <div class="ppl">${['Da','Vo','Pf'].map(k=>`<div class="stp" style="border-color:${COLS[k]}"><span class="sl">${k}</span><div class="sc"><button type="button" data-d="-1" data-k="${k}" aria-label="${k}キャラを減らす">−</button><span class="cnt"><b>${c[k]}</b><small>人</small></span><button type="button" data-d="1" data-k="${k}" aria-label="${k}キャラを増やす">＋</button></div></div>`).join('')}</div>
-<div class="rdrop">${d?`<div class="dn"><span>${({Da:'赤',Vo:'青',Pf:'黄'})[R.main]} <b>${d.main}</b></span>${R.sub?`<span>${({Da:'赤',Vo:'青',Pf:'黄'})[R.sub]} <b>${d.sub}</b></span>`:''}${inF?'':`<span>ゲージ <b>＋${gain}</b></span>`}</div>${s?`<span class="gs ${s.k}">${s.t}</span>`:''}${st.cards.length?`<div class="g">＋${fmt(g)}</div>`:''}`:''}</div>
+<div class="rdrop">${d?`<div class="dn"><span class="t${R.main}">${({Da:'赤',Vo:'青',Pf:'黄'})[R.main]} <b>${d.main}</b></span>${R.sub?`<span>${({Da:'赤',Vo:'青',Pf:'黄'})[R.sub]} <b>${d.sub}</b></span>`:''}${inF?'':`<span>ゲージ <b>＋${gain}</b></span>`}</div>${s?`<span class="gs ${s.k}">${s.t}</span>`:''}${st.cards.length?`<div class="g">＋${fmt(g)}</div>`:''}`:''}</div>
 ${dhHtml(c)}<button type="button" class="go" data-go>${d?'レッスン':'無人で入る'}</button></div>`}).join('')}
 function dhHtml(c){const h=holders();if(!h.length)return'';const ds=c.dh||[];return`<div class="dh">${h.map(x=>`<button type="button" data-h="${x.id}" aria-pressed="${ds.includes(x.id)}">${esc(x.name||'カード'+(st.cards.indexOf(x)+1))} ${attrOf(x)}＋${DB[x.dr]}%</button>`).join('')}</div>`}
 function syncNotes(){['Da','Vo','Pf'].forEach(k=>{$('n'+k).value=st.notes[k]})}
