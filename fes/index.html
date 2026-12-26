@@ -203,9 +203,9 @@ input,select{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-heig
 <li><b>ライブスキル</b>：少しアップ0.1倍、アップ0.2倍、かなりアップ0.3倍、超アップ0.5倍（切り捨て）。「D.L.F.S時超アップ」のスキルも超アップ（0.5倍）です。フェスでは発動は確率で、目安は約60％です。期待値は「ボーナス×発動率」の合計、上の帯の下に全員発動・発動なしの幅も出します。</li>
 <li><b>レッスン場所のドロップ</b>：レッスン場所の人数とメインタイプの一致人数で決まる値を使い、サブは「3.5×(1＋0.1×(人数−1))＋0.7×サブ一致人数」を四捨五入した値です。レッスン場所に出るキャラのタイプは、編成5枚のタイプと同じです。</li>
 <li><b>ドロップスキル</b>：ノーツ取得スキルを持つカードがレッスン場所にいると、そのカードのタイプのノーツ（メインもサブも）に「切り上げ(通常値×倍率)」が足されます。倍率は少しアップ15%、アップ30%、かなりアップ60%（レアリティで違いはありません）。サブの通常値は四捨五入してからかけます。2人いるときやスペシャルレッスンのかなり（10%）は、それぞれ別に切り上げて足します。トークの＋10にはかかりません。FEVERは増えたあとの値を倍にします。部屋えらびでは、そのカードがいるレッスン場所のボタンを押してください。</li>
-<li><b>スペシャルレッスン</b>（あと11のレッスンのあと。残りレッスン数は減りません）：成功するとあと10のレッスンから、少し＝メイン＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツに切り上げ(通常値×10%)を足す、とゲージ＋1。失敗してもゲージは増えません。</li>
+<li><b>スペシャルレッスン</b>（あと11のレッスンのあと。残りレッスン数は減りません）：成功するとあと10のレッスンから、少し＝メイン・サブとも＋1、中＝メイン・サブとも＋1とゲージ＋1、かなり＝ノーツに切り上げ(通常値×10%)を足す、とゲージ＋1。失敗してもゲージは増えません。</li>
 <li><b>FEVER</b>：1レッスンで「9−人数」（無人は0、予習したレッスン場所は×2）。100で突入して5レッスン続き、ノーツが×2か×3になります。最後のレッスンで100を超えると、次の周はFEVERから始まります。</li>
-<li><b>レスティングルーム</b>：会話イベントが必ず起き、3択でFEVER＋10、ノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。サイトではノーツの色ごとにボタンを分けています。このノーツには予習やFEVERの倍率はかかりません（FEVER中も10個のまま）。FEVER以外の答えではゲージは増えません。</li><li><b>アピールトーク・ミニトーク</b>：4つのレッスン場所でレッスンしたあと、「会話は起きた？」の枠が出ます。アピールトーク（3択：アピールスター・ノーツ・ステータスピース）やミニトーク（2択：FEVERかノーツ）でもらったものを押すと、ゲージやノーツに足します。ノーツはすべて10個、ミニトークのFEVERは＋10として計算しています。何もなければ「何も起きなかった」か、そのまま次のレッスン場所を選んでください。</li><li><b>おすすめのレッスン場所</b>：「ノーツで増えるスコア＋FEVERゲージの価値」で決めています（ゲージ1あたり、その回の一番いいレッスン場所のノーツ価値×0.075。レスティングルームは5つの答えのうち一番いいもので比べます）。レッスン場所のタイプはイベントやコースに合わせてレッスン場所ごとに変えられます。</li><li><b>予習</b>：「無人で入る」を押すと、次のレッスンでそのレッスン場所に予習（ノーツもゲージも×2）がつきます。</li><li><b>自動で進む</b>：部屋えらびでレッスン場所や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、レッスン場所の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
+<li><b>レスティングルーム</b>：会話イベントが必ず起き、3択でFEVER＋10、ノーツ10個、ステータスピース（スコアに影響なし）のどれかがもらえます。サイトではノーツの色ごとにボタンを分けています。このノーツには予習やFEVERの倍率はかかりません（FEVER中も10個のまま）。FEVER以外の答えではゲージは増えません。</li><li><b>アピールトーク・ミニトーク</b>：4つのレッスン場所でレッスンしたあと、「会話は起きた？」の枠が出ます。アピールトーク（3択：アピールスター・ノーツ・ステータスピース）やミニトーク（2択：FEVERかノーツ）でもらったものを押すと、ゲージやノーツに足します。ノーツはすべて10個、ミニトークのFEVERは＋10として計算しています。何もなければ「何も起きなかった」か、そのまま次のレッスン場所を選んでください。</li><li><b>おすすめのレッスン場所</b>：この周で集まるノーツが一番多くなるレッスン場所をすすめます。その回のノーツに加えて、選んだあとのゲージで残りレッスンのうちにFEVERに入れそうかを見ています（1回あたりゲージ平均7、FEVERは平均×2.5として計算）。終盤でFEVERに間に合わないときは、ノーツが多いレッスン場所をすすめます。次の周に引き継ぐゲージは数えていません。レスティングルームは5つの答えのうち一番いいもので比べます。レッスン場所のタイプはイベントやコースに合わせて変えられます。</li><li><b>予習</b>：「無人で入る」を押すと、次のレッスンでそのレッスン場所に予習（ノーツもゲージも×2）がつきます。</li><li><b>自動で進む</b>：部屋えらびでレッスン場所や答えを選ぶと、ノーツ数・FEVERゲージ・残りレッスンを計算して次のレッスンに進み、レッスン場所の人数を0に戻します。ゲージが100になると次からFEVER（5回、×2で計算。×3のときは手で切り替え）。間違えたら「ひとつ前に戻る」で取り消せます。</li>
 </ul>
 <p class="src">参考：あんスタBasic フェスプロデュース 検証まとめ。スコアは予想値です。スクショは端末の中だけで読み取り、どこにも送信されません。</p>
 </details>
@@ -527,7 +527,7 @@ const holders=()=>st.cards.filter(c=>c.dr&&c.dr!=='none');
 function roomMul(R){const h=holders(),m={Da:[],Vo:[],Pf:[]};(R.dh||[]).map(id=>h.find(x=>x.id===id)).filter(Boolean).forEach(x=>{m[attrOf(x)].push(DB[x.dr]||0)});return m}
 function drops(R,c,L){const n=c.Da+c.Vo+c.Pf;if(!n)return null;const p=1+.1*(n-1),m=c[R.main],ms=R.sub?c[R.sub]:0,mul=roomMul(R),sp=st.spDone&&L>=SPL?st.sp:'none',kb=sp==='k'?10:0;
  const ad=k=>kb?[...mul[k],kb]:mul[k];let main=bUp(R.sub?main2(n,m):10+n+2*m,ad(R.main)),sub=R.sub?bSub(3.5*p+.7*ms,ad(R.sub)):0,g=9-n;
- if(sp==='s')main+=1;else if(sp==='m'){main+=1;if(R.sub)sub+=1;g+=1}else if(sp==='k')g+=1;
+ if(sp==='s'){main+=1;if(R.sub)sub+=1}else if(sp==='m'){main+=1;if(R.sub)sub+=1;g+=1}else if(sp==='k')g+=1;
  const k=(st.fever||1)*(c.prev?2:1);return{main:main*k,sub:sub*k,n,gain:(st.fever>1?0:g*(c.prev?2:1))}}
 function noteValue(d,R){const nn={...st.notes};nn[R.main]+=d.main;if(R.sub)nn[R.sub]+=d.sub;return calc(nn).score-calc().score}
 const FLEN=5,SS=[['fever','FEVER'],['Da','赤ノーツ'],['Vo','青ノーツ'],['Pf','黄ノーツ'],['piece','ステータスピース']];
@@ -543,9 +543,11 @@ function renderRooms(){if(st.mode!=='room')return;const L=st.lesson,inF=st.fever
  if(L>TOTAL){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>この周は終わり</b><p class="rdrop"><span class="kv">赤 ${st.notes.Da}</span><span class="kv">青 ${st.notes.Vo}</span><span class="kv">黄 ${st.notes.Pf}</span><br>${st.fever>1?`次の周：FEVER あと${st.fl}回`:`次の周：ゲージ ${st.gauge}`}</p><button type="button" class="go" data-act="next">次の周へ（ノーツを0に戻す）</button></div>`;const xe=extraHtml();if(xe)$('rooms').insertAdjacentHTML('afterbegin',xe);return}
  if(L===SPL&&!st.spDone){$('fplan').textContent='';$('rooms').innerHTML=`<div class="rm spbox"><b>スペシャルレッスン</b><label class="lab spsel2">結果<select id="spRes2">${[['none','失敗'],['s','少しアップ成功'],['m','中アップ成功'],['k','かなりアップ成功']].map(([v,t])=>`<option value="${v}"${st.sp===v?' selected':''}>${t}</option>`).join('')}</select></label><button type="button" class="go" data-act="sp">スペシャルレッスンを終えて次へ</button></div>`;const xs=extraHtml();if(xs)$('rooms').insertAdjacentHTML('afterbegin',xs);return}
  const res=st.rooms.map(R=>{const d=drops(R,R,L);if(!d)return{R,d:null};const v=noteValue(d,R);return{R,d,v}});
- const bestV=Math.max(0,...res.filter(r=>r.d).map(r=>r.v)),w=inF?0:.075*bestV;
- const ss=ssOpts(inF);ss.forEach(o=>o.score=o.v+o.gain*w);const ssBest=ss.reduce((a,b)=>b.score>a.score?b:a);
- res.forEach(r=>{if(r.d)r.score=r.v+r.d.gain*w});const lr={score:ssBest.score};
+ const bestV=Math.max(0,...res.filter(r=>r.d).map(r=>r.v));
+ // この周のうちにFEVERで増えるノーツの見込み（1回あたり平均ゲージ7、FEVERは平均×2.5として計算）
+ const feverGain=g=>{if(inF)return 0;let rem=TOTAL-L,cnt=0,need=Math.max(0,FMAX-g)/7;while(rem>0){if(need>=rem)break;rem-=need;const f=Math.min(FLEN,rem);cnt+=f;rem-=f;need=FMAX/7}return cnt*1.5*bestV};
+ const ss=ssOpts(inF);ss.forEach(o=>o.score=o.v+feverGain(st.gauge+o.gain));const ssBest=ss.reduce((a,b)=>b.score>a.score?b:a);
+ res.forEach(r=>{if(r.d)r.score=r.v+feverGain(st.gauge+r.d.gain)});const lr={score:ssBest.score};
  const all=[...res.filter(r=>r.d),lr],top=st.cards.length&&all.length?all.reduce((a,b)=>b.score>a.score?b:a):null;
  const g2=n=>st.gauge+n;
  $('fplan').textContent=inF?`FEVER中（あと${st.fl}回）`:`FEVERまでゲージあと${Math.max(0,FMAX-st.gauge)}`;
